@@ -1,9 +1,14 @@
 (function () {
-  // 見本・購読などのクリックを種類だけ送る。失敗しても画面の動きには影響させない。
+  // 見本・購読案内などのクリックを、種類と、画面のどこから何へ進んだかだけ送る。人や端末の情報は送らない。失敗しても画面の動きには影響させない。
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-click]');
     if (!a || !navigator.sendBeacon) return;
-    navigator.sendBeacon(window.drPortal.click, new Blob([JSON.stringify({ kind: a.dataset.click })], { type: 'application/json' }));
+    var sent = { kind: a.dataset.click };
+    ['place', 'magazine', 'product', 'article', 'topic'].forEach(function (name) {
+      var near = a.closest('[data-' + name + ']');
+      if (near) sent[name === 'topic' ? 'theme' : name] = near.getAttribute('data-' + name);
+    });
+    navigator.sendBeacon(window.drPortal.click, new Blob([JSON.stringify(sent)], { type: 'application/json' }));
   });
 
   // 狭い画面では、上部メニューを「メニュー」ボタンで開閉する。
