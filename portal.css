@@ -10,14 +10,15 @@
 .in{max-width:1180px;margin:auto;padding-inline:20px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px 12px;z-index:9}
 .draft{background:var(--y);padding:6px 20px!important;font-size:14px;text-align:center}
-.mast{border-bottom:1px solid var(--line)}
-.mast .in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-block:14px}
-.mast .logo{font-weight:900;font-size:20px;line-height:1.15;text-decoration:none}.logo small{display:block;font-size:11px;font-weight:700}
-.mast nav{display:flex;flex-wrap:wrap;gap:0 18px;flex:1}
-.mast nav a,.act a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding-block:8px}
-.mast nav a:hover,.act a:hover{color:var(--g)}
-.act{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
-.act .cta{background:var(--y);padding:8px 14px}.act .cta:hover{color:var(--ink);background:#ffd92e}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;padding:12px 28px;background:#f4f7f6;box-shadow:0 5px 10px rgba(50,50,50,.06);position:relative;z-index:5}
+.mast .logo{flex:none}.mast .logo img{display:block;width:clamp(190px,12.4vw,238px);height:auto}
+.mast nav>ul{display:flex}.mast nav li{position:relative}
+.mast nav a,.mast nav button{display:block;border:0;background:none;color:var(--g);text-decoration:none;white-space:nowrap;font-size:clamp(12.5px,.84vw,16px);font-weight:700;letter-spacing:.04em;padding:10px clamp(7px,.75vw,17px)}
+.mast nav li>a:hover,.mast nav li:hover>button,.mast nav a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.mast nav li ul{position:absolute;left:0;top:100%;min-width:190px;background:#fff;box-shadow:0 4px 12px rgba(50,50,50,.18);visibility:hidden;opacity:0}
+.mast nav li:hover ul,.mast nav li:focus-within ul{visibility:visible;opacity:1}
+.mast nav li li a{color:#333;font-size:14px;letter-spacing:0;padding:9px 18px}.mast nav li li a:hover{background:var(--soft);text-decoration:none}
+.mast .menu{display:none;border:1px solid var(--g);background:#fff;color:var(--g);font-weight:700;font-size:14px;min-height:40px;padding:0 14px;cursor:pointer}
 .hero{background:var(--g);color:#fff}
 .hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 40px;align-items:center;padding-block:22px}
 .hero h1{font-size:clamp(24px,2.7vw,32px);font-weight:900}
@@ -76,7 +77,9 @@
 .picked button[data-do=csv]:enabled{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 .list li.has-box{grid-template-columns:auto 6em minmax(0,1fr)}.box{display:block;padding:4px 6px 4px 0;cursor:pointer}.box input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--g);cursor:pointer}
 .sheet{padding-block:28px}.sheet h1{font-size:24px;font-weight:900}.sheet>button{margin:12px 0}.sheet li{break-inside:avoid}
-@media(max-width:860px){.hero .in,.two,.three{grid-template-columns:minmax(0,1fr)}.two,.three{gap:32px}.themes{grid-template-columns:repeat(2,minmax(0,1fr))}.filter{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.filter .wide,.filter .check,.filter button{grid-column:1/-1}.mast nav{flex:1 0 100%;order:9}}
+@media(max-width:1180px){.mast{flex-wrap:wrap;padding:12px 20px}.mast .menu{display:block}.mast nav{flex:1 0 100%}.mast.ready:not(.open) nav{display:none}.mast nav>ul{display:block;border-top:1px solid var(--line)}
+.mast nav a,.mast nav button{font-size:15px;padding:10px 4px;white-space:normal}.mast nav li{border-bottom:1px solid var(--line)}.mast nav li ul{position:static;visibility:visible;opacity:1;box-shadow:none;background:none;padding:0 0 8px 16px;display:flex;flex-wrap:wrap}.mast nav li li{border:0}.mast nav li li a{padding:8px 14px 8px 4px}}
+@media(max-width:860px){.hero .in,.two,.three{grid-template-columns:minmax(0,1fr)}.two,.three{gap:32px}.themes{grid-template-columns:repeat(2,minmax(0,1fr))}.filter{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.filter .wide,.filter .check,.filter button{grid-column:1/-1}}
 @media(max-width:520px){.list li{grid-template-columns:minmax(0,1fr)}.list li.has-box{grid-template-columns:auto minmax(0,1fr)}.has-box .box{grid-row:1/3}.has-box>time,.has-box>div{grid-column:2}.picked b,.picked span{flex:1 0 100%}.picked button{flex:1 1 40%;padding-inline:6px}.pager{gap:4px}.pager a,.pager b,.pager .off{min-width:32px;padding:0 6px}.pager small{flex:1 0 100%;margin:0;text-align:center}.in{padding-inline:16px}}
 @media print{.sheet>button{display:none}.sheet{padding:0}}
 

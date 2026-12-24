@@ -6,6 +6,12 @@
     navigator.sendBeacon(window.drPortal.click, new Blob([JSON.stringify({ kind: a.dataset.click })], { type: 'application/json' }));
   });
 
+  // 狭い画面では、上部メニューを「メニュー」ボタンで開閉する。
+  var mast = document.querySelector('.mast'), menu = mast.querySelector('.menu');
+  menu.hidden = false;
+  mast.classList.add('ready');
+  menu.addEventListener('click', function () { menu.setAttribute('aria-expanded', String(mast.classList.toggle('open'))); });
+
   // 知りたい分野。選択はこのブラウザのCookieにだけ残し、サーバーでは記録しない。
   var pick = document.querySelector('.pick');
   if (!pick) return;
