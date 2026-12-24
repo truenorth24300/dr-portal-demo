@@ -12,6 +12,18 @@
   mast.classList.add('ready');
   menu.addEventListener('click', function () { menu.setAttribute('aria-expanded', String(mast.classList.toggle('open'))); });
 
+  // 注目ニュース。左の見出しを選ぶと、右の内容と関連情報が替わる。
+  var choose = document.querySelector('.spot .choose');
+  if (choose) {
+    var heads = Array.from(choose.children), shows = Array.from(document.querySelectorAll('.spot article'));
+    var turn = function (n) {
+      heads.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); shows[i].hidden = i !== n; });
+    };
+    heads.forEach(function (b, i) { b.addEventListener('click', function () { turn(i); }); });
+    choose.hidden = false;
+    turn(0);
+  }
+
   // 知りたい分野。選択はこのブラウザのCookieにだけ残し、サーバーでは記録しない。
   var pick = document.querySelector('.pick');
   if (!pick) return;
@@ -49,7 +61,7 @@
     var list = feed.querySelector('.latest');
     var rows = Array.from(list.children); // 注目度の順
     var more = feed.querySelector('.more button');
-    var tag = '';
+    var tag = '', ranked = rows.slice(), sort = feed.querySelector('.sort');
     function heading(text) {
       var li = document.createElement('li');
       li.className = 'group';
@@ -79,6 +91,17 @@
       tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       show(false);
     });
+    if (sort) {
+      sort.hidden = false;
+      sort.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        var day = function (r) { return r.querySelector('time').dateTime; };
+        rows = b.dataset.sort ? ranked.slice().sort(function (x, y) { return day(y).localeCompare(day(x)); }) : ranked;
+        sort.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        show(false);
+      });
+    }
     // 押したボタンは消えるので、続きの1本目へ移る。
     more.addEventListener('click', function () { show(true)[limit].querySelector('a').focus(); });
     tabs.hidden = false;
