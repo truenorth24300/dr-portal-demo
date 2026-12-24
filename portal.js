@@ -81,3 +81,123 @@
   pick.hidden = false;
   paint();
 })();
+
+// 見出し検索：選んだ見出しをまとめて表示・CSV保存する。選択はページを移っても残り、タブを閉じると消える。
+(function () {
+  var bar = document.querySelector('.picked');
+  if (!bar) return;
+  var MAX = 200, KEY = 'drp_picked', FULL = '一度に選べるのは' + MAX + '件までです。';
+  var COLUMNS = [['誌名', 'magazine'], ['号数', 'no'], ['発行日', 'date'], ['掲載ページ', 'page'], ['区分', 'kind'], ['地域', 'region'], ['テーマ', 'themes'], ['見出し', 'headline'], ['号のページ', 'url']];
+  var count = bar.querySelector('b'), message = bar.querySelector('span');
+  var picked = new Map(); // id → 見出しの値
+  var rows = Array.from(document.querySelectorAll('[data-row]')).map(function (li) {
+    var row = JSON.parse(li.dataset.row);
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.autocomplete = 'off';
+    box.setAttribute('aria-label', '「' + row.headline + '」を選ぶ');
+    box.addEventListener('change', function () { save(set(row, box.checked) ? '' : FULL); });
+    var label = document.createElement('label');
+    label.className = 'box';
+    label.append(box);
+    li.prepend(label);
+    li.classList.add('has-box');
+    return { row: row, box: box };
+  });
+
+  function load() {
+    try { picked = new Map(JSON.parse(sessionStorage.getItem(KEY)) || []); } catch (e) { picked = new Map(); }
+  }
+  // 上限に達していたら false。
+  function set(row, on) {
+    if (!on) picked.delete(row.id);
+    else if (!picked.has(row.id)) {
+      if (picked.size >= MAX) return false;
+      picked.set(row.id, row);
+    }
+    return true;
+  }
+  function save(text) {
+    try { sessionStorage.setItem(KEY, JSON.stringify(Array.from(picked))); } catch (e) { /* 保存できない設定でも、このページの中では選べる */ }
+    paint(text);
+  }
+  function paint(text) {
+    rows.forEach(function (r) { r.box.checked = picked.has(r.row.id); });
+    count.textContent = '選択中 ' + picked.size + '件';
+    bar.querySelectorAll('button').forEach(function (b) {
+      b.disabled = b.dataset.do === 'all' ? rows.every(function (r) { return picked.has(r.row.id); }) : !picked.size;
+    });
+    message.textContent = text;
+    bar.hidden = !rows.length && !picked.size;
+  }
+  // 発行日の新しい順、同じ号の中は掲載順。
+  function sorted() {
+    return Array.from(picked.values()).sort(function (a, b) {
+      return b.date.localeCompare(a.date) || a.magazine.localeCompare(b.magazine) || a.seq - b.seq;
+    });
+  }
+  function stamp(sep) {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
+    return sep ? d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes())
+      : '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+  // 表計算ソフトが式と解釈する文字で始まる値は、文字のまま開かせる。
+  function cell(value) {
+    var text = String(value);
+    if (/^\s*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function csv() {
+    var list = sorted();
+    var lines = [COLUMNS.map(function (c) { return cell(c[0]); })].concat(list.map(function (row) { return COLUMNS.map(function (c) { return cell(row[c[1]]); }); }));
+    var url = URL.createObjectURL(new Blob(['\uFEFF' + lines.map(function (l) { return l.join(','); }).join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '見出し検索_' + stamp() + '_' + list.length + '件.csv';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    paint(list.length + '件をCSVに保存しました。');
+  }
+  function sheet() {
+    var win = window.open('', '_blank');
+    if (!win) return paint('新しいタブを開けませんでした。ブラウザでこのサイトのポップアップを許可してください。');
+    var list = sorted(), doc = win.document;
+    doc.open();
+    doc.write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title></title></head><body class="drp"></body></html>');
+    doc.close();
+    doc.title = '選んだ見出し ' + list.length + '件';
+    var css = document.querySelector('link[href*="portal.css"]');
+    if (css) { var link = doc.createElement('link'); link.rel = 'stylesheet'; link.href = css.href; doc.head.append(link); }
+    function el(tag, text, name) { var n = doc.createElement(tag); if (text) n.textContent = text; if (name) n.className = name; return n; }
+    var main = el('main', '', 'in sheet'), ul = el('ul', '', 'list'), print = el('button', '印刷・PDF保存');
+    print.type = 'button';
+    print.addEventListener('click', function () { win.print(); });
+    list.forEach(function (row) {
+      var li = el('li'), box = el('div'), small = el('small'), a = el('a', row.magazine + (row.no ? ' No.' + row.no : '') + (row.page ? ' ' + row.page + 'ページ' : ''), 'issue');
+      a.href = row.url;
+      small.append(el('span', row.region), el('span', '区分 ' + row.kind));
+      if (row.themes) small.append(el('span', row.themes));
+      small.append(a);
+      box.append(el('p', row.headline), small);
+      li.append(el('time', row.date.replace(/-/g, '/')), box);
+      ul.append(li);
+    });
+    main.append(el('h1', '選んだ見出し ' + list.length + '件'), el('p', '作成 ' + stamp(true) + '　並び：発行日の新しい順・同じ号は掲載順', 'note'), print, ul);
+    doc.body.append(main);
+    paint('');
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.do === 'csv') csv();
+    if (b.dataset.do === 'sheet') sheet();
+    if (b.dataset.do === 'clear') { picked.clear(); save(''); }
+    if (b.dataset.do === 'all') save(rows.every(function (r) { return set(r.row, true); }) ? '' : FULL);
+  });
+  // 「戻る」で前の画面がそのまま出たときも、選択を合わせる。
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { load(); paint(''); } });
+  load();
+  paint('');
+})();
