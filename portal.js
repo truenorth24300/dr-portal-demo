@@ -253,3 +253,125 @@
   load();
   paint('');
 })();
+
+// 企業ディレクトリー：検索・絞り込み・並べ替え。条件はURLに残し、企業ページから戻ったときも同じ一覧を出す。
+(function () {
+  var root = document.querySelector('.firms');
+  if (!root) return;
+  var STEP = 30;
+  var form = root.querySelector('form'), list = root.querySelector('.firm-list'), sort = root.querySelector('[name=sort]');
+  var count = root.querySelector('.bar b'), reset = root.querySelector('.reset'), empty = root.querySelector('.empty'), more = root.querySelector('.more button');
+  var keys = Array.from(form.querySelectorAll('[data-key]'));
+  var state = { q: '', place: '', theme: '', kind: '', key: '', sort: 'new' }, limit = STEP;
+
+  // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
+  function plain(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); })
+      .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
+  }
+  var rows = Array.from(list.children).map(function (li) {
+    var d = li.dataset;
+    return { li: li, find: d.find.split('|').map(plain), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
+  });
+  var byName = function (a, b) { return a.kana.localeCompare(b.kana, 'ja'); };
+  var orders = {
+    new: function (a, b) { return b.date.localeCompare(a.date) || b.lead - a.lead || byName(a, b); },
+    lead: function (a, b) { return b.lead - a.lead || b.date.localeCompare(a.date) || byName(a, b); },
+    name: byName
+  };
+
+  function paint() {
+    var words = state.q.split(/[\s　]+/).map(plain).filter(Boolean);
+    var hits = rows.filter(function (r) {
+      return ['place', 'theme', 'kind', 'key'].every(function (f) { return !state[f] || r[f].includes(state[f]); }) &&
+        words.every(function (w) { return r.find.some(function (name) { return name.includes(w); }); });
+    }).sort(orders[state.sort]);
+    rows.forEach(function (r) { r.li.hidden = true; });
+    hits.forEach(function (r, i) { r.li.hidden = i >= limit; });
+    list.append.apply(list, hits.map(function (r) { return r.li; }));
+    count.textContent = hits.length;
+    empty.hidden = hits.length > 0;
+    more.hidden = hits.length <= limit;
+    more.textContent = 'さらに表示（残り' + (hits.length - limit) + '件）';
+    reset.hidden = !['q', 'place', 'theme', 'kind', 'key'].some(function (f) { return state[f]; });
+    keys.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.key === state.key)); });
+    return hits;
+  }
+  function save() {
+    var p = new URLSearchParams();
+    Object.keys(state).forEach(function (f) { if (state[f] && !(f === 'sort' && state[f] === 'new')) p.set(f, state[f]); });
+    if (limit > STEP) p.set('n', limit);
+    var q = p.toString();
+    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) { /* 残せない環境でも、この画面の中では使える */ }
+  }
+  function change(field, value) { state[field] = value; limit = STEP; paint(); save(); }
+  function read() {
+    var p = new URLSearchParams(location.search);
+    ['q', 'place', 'theme', 'kind', 'sort'].forEach(function (f) {
+      var el = f === 'sort' ? sort : form.elements[f];
+      if (p.get(f)) el.value = p.get(f);
+      else if (f === 'q') el.value = '';
+      else el.selectedIndex = 0;
+      // 選択肢に無い値は無視する。
+      if (el.selectedIndex === -1) el.selectedIndex = 0;
+      state[f] = el.value;
+    });
+    state.key = keys.some(function (b) { return b.dataset.key === p.get('key') && !b.disabled; }) ? p.get('key') : '';
+    limit = Math.min(rows.length, Math.max(STEP, parseInt(p.get('n'), 10) || STEP));
+  }
+
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+  form.elements.q.addEventListener('input', function () { change('q', this.value); });
+  ['place', 'theme', 'kind'].forEach(function (f) { form.elements[f].addEventListener('change', function () { change(f, this.value); }); });
+  sort.addEventListener('change', function () { change('sort', this.value); });
+  keys.forEach(function (b) { b.addEventListener('click', function () { change('key', state.key === b.dataset.key ? '' : b.dataset.key); }); });
+  reset.addEventListener('click', function () {
+    form.reset();
+    ['q', 'place', 'theme', 'kind', 'key'].forEach(function (f) { state[f] = ''; });
+    limit = STEP; paint(); save(); form.elements.q.focus();
+  });
+  more.addEventListener('click', function () {
+    var from = limit;
+    limit += STEP;
+    var hits = paint();
+    save();
+    hits[from].li.querySelector('a').focus();
+  });
+  form.hidden = false;
+  sort.parentNode.hidden = false;
+  read();
+  paint();
+})();
+
+// 企業ページ：過去の記事の「主語として登場」の切り替えと「残りを表示」。
+(function () {
+  var past = document.querySelector('.past');
+  if (!past) return;
+  var limit = Number(past.dataset.limit), rows = Array.from(past.querySelectorAll('.list li'));
+  var tabs = past.querySelector('.tabs'), more = past.querySelector('.more button'), lead = '', all = false;
+  function show() {
+    var hits = rows.filter(function (r) { return !lead || r.dataset.lead; });
+    rows.forEach(function (r) { r.hidden = true; });
+    hits.forEach(function (r, i) { r.hidden = !all && i >= limit; });
+    more.hidden = all || hits.length <= limit;
+    more.textContent = '残り' + (hits.length - limit) + '本を表示';
+    return hits;
+  }
+  if (tabs) {
+    tabs.hidden = false;
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      lead = b.dataset.lead;
+      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      show();
+    });
+  }
+  more.addEventListener('click', function () {
+    all = true;
+    var next = show()[limit];
+    next.tabIndex = -1;
+    next.focus();
+  });
+  show();
+})();
