@@ -262,7 +262,7 @@
   var form = root.querySelector('form'), list = root.querySelector('.firm-list'), sort = root.querySelector('[name=sort]');
   var count = root.querySelector('.bar b'), reset = root.querySelector('.reset'), empty = root.querySelector('.empty'), more = root.querySelector('.more button');
   var keys = Array.from(form.querySelectorAll('[data-key]'));
-  var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: 'new' }, limit = STEP;
+  var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: 'year' }, limit = STEP;
 
   // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
   function plain(text) {
@@ -270,8 +270,41 @@
       .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
   }
   // 文章は読点ごとに分け、前後の語がつながって別の語に当たるのを防ぐ。
-  function parts(p) { return (p.querySelector('span').textContent + '|' + p.dataset.also).split(/[|、。]/).map(plain); }
-  function has(texts, word) { return texts.some(function (t) { return t.includes(word); }); }
+  function parts(p) {
+    var span = p.querySelector('span'), text = span.textContent, flat = '', at = [];
+    // 比べる形にした1文字ごとに、元の文章での位置を覚えておく。強調するときに使う。
+    Array.from(text).reduce(function (i, c) {
+      var s = /[、。]/.test(c) ? '|' : plain(c);
+      for (var n = 0; n < s.length; n++) at.push([i, i + c.length]);
+      flat += s;
+      return i + c.length;
+    }, 0);
+    var also = p.dataset.also.split('|').filter(Boolean).map(function (x) { return x.split('=').map(plain); });
+    return { span: span, text: text, flat: flat, at: at, also: also };
+  }
+  function has(names, word) { return names.some(function (t) { return t.includes(word); }); }
+  function says(part, word) { return part.flat.includes(word) || part.also.some(function (x) { return x[0].includes(word); }); }
+  // 当たった語に印を付ける。別の書き方で当たったときは、文章にある方の語に付ける。
+  function mark(part, words) {
+    var on = [];
+    words.forEach(function (w) {
+      // そのまま書いてあるときも、同じ意味の語（液体水素と液化水素など）があれば両方に付ける。
+      var here = part.flat.includes(w);
+      var find = part.also.filter(function (x) { return here ? x[0] === w : x[0].includes(w); }).map(function (x) { return x[1]; }).concat(here ? w : []);
+      find.forEach(function (f) {
+        for (var i = part.flat.indexOf(f); f && i > -1; i = part.flat.indexOf(f, i + f.length)) {
+          for (var n = part.at[i][0]; n < part.at[i + f.length - 1][1]; n++) on[n] = true;
+        }
+      });
+    });
+    part.span.textContent = '';
+    for (var i = 0, j; i < part.text.length; i = j) {
+      for (j = i + 1; j < part.text.length && !on[j] === !on[i];) j++;
+      var node = on[i] ? document.createElement('mark') : '';
+      if (node) node.textContent = part.text.slice(i, j);
+      part.span.append(node || part.text.slice(i, j));
+    }
+  }
   var rows = Array.from(list.children).map(function (li) {
     var d = li.dataset, biz = li.querySelector('.biz');
     return { li: li, find: d.find.split('|').map(plain), tech: parts(li.querySelector('.tech')), work: parts(biz), biz: biz, year: Number(d.year), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
@@ -288,17 +321,20 @@
     var words = state.q.split(/[\s　]+/).map(plain).filter(Boolean);
     var hits = rows.filter(function (r) {
       return ['place', 'theme', 'kind', 'key'].every(function (f) { return !state[f] || r[f].includes(state[f]); }) &&
-        words.every(function (w) { return state.in !== 'work' && has(r.find, w) || state.in !== 'name' && (has(r.tech, w) || has(r.work, w)); });
+        words.every(function (w) { return state.in !== 'work' && has(r.find, w) || state.in !== 'name' && (says(r.tech, w) || says(r.work, w)); });
     });
     hits.forEach(function (r) {
       var named = function (w) { return state.in !== 'work' && has(r.find, w); };
       r.later = words.every(named) ? 0 : 1;
       // 一覧に見えている社名と取り組みだけでは一致した理由が分からないとき、事業内容も出す。
-      r.biz.hidden = words.every(function (w) { return named(w) || has(r.tech, w); });
+      r.biz.hidden = words.every(function (w) { return named(w) || says(r.tech, w); });
     });
     hits.sort(function (a, b) { return a.later - b.later || orders[state.sort](a, b); });
     rows.forEach(function (r) { r.li.hidden = true; });
-    hits.forEach(function (r, i) { r.li.hidden = i >= limit; });
+    hits.forEach(function (r, i) {
+      r.li.hidden = i >= limit;
+      if (!r.li.hidden) [r.tech, r.work].forEach(function (part) { mark(part, state.in === 'name' ? [] : words); });
+    });
     list.append.apply(list, hits.map(function (r) { return r.li; }));
     count.textContent = hits.length;
     empty.hidden = hits.length > 0;
@@ -310,7 +346,7 @@
   }
   function save() {
     var p = new URLSearchParams();
-    Object.keys(state).forEach(function (f) { if (state[f] && !(f === 'sort' && state[f] === 'new')) p.set(f, state[f]); });
+    Object.keys(state).forEach(function (f) { if (state[f] && !(f === 'sort' && state[f] === 'year')) p.set(f, state[f]); });
     if (limit > STEP) p.set('n', limit);
     var q = p.toString();
     try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) { /* 残せない環境でも、この画面の中では使える */ }

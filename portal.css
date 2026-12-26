@@ -139,7 +139,7 @@
 .bar .reset{border:0;background:none;color:var(--g);text-decoration:underline;font-size:14px;min-height:40px;cursor:pointer}
 .firm-list li{display:grid;grid-template-columns:minmax(0,1fr) 11em;gap:4px 24px;padding:14px 0;border-bottom:1px solid #e3ebe7}
 .drp .firm-list h2{font-size:17px;font-weight:700;margin:0;line-height:1.5}.firm-list h2 a{color:var(--ink);text-decoration:none}.firm-list h2 a:hover{color:var(--g);text-decoration:underline}
-.firm-list p{font-size:14px;line-height:1.6}.firm-list .alt{font-size:13px;color:var(--sub);overflow-wrap:anywhere}.firm-list .biz b{font-size:13px;color:#075c47;margin-right:8px}.firm-list small{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;color:var(--sub)}
+.firm-list p{font-size:14px;line-height:1.6}.firm-list .alt{font-size:13px;color:var(--sub);overflow-wrap:anywhere}.firm-list mark{background:#ffeb99;color:inherit;font-weight:700}.firm-list .biz b{font-size:13px;color:#075c47;margin-right:8px}.firm-list small{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;color:var(--sub)}
 .firm-list dl{margin:0;font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}.firm-list dl div{display:flex;justify-content:space-between;align-items:baseline}.firm-list dd{margin:0;color:var(--ink)}.firm-list dd b{font-size:17px}
 .firm{padding-block:32px 56px}.firm .back{font-size:14px;margin-bottom:14px}.firm h1{font-size:clamp(24px,3.2vw,34px);font-weight:900;margin-bottom:10px;overflow-wrap:anywhere}.firm .state{margin-top:8px;font-weight:700}
 .firm .tags{margin-top:14px;padding-bottom:18px!important}.firm .tags span{border-color:var(--g);background:none}
