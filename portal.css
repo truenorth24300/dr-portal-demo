@@ -40,8 +40,8 @@
 .more{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:16px!important;font-weight:700}
 .pick{padding-top:22px}.pick p{font-weight:700;margin-bottom:8px}.pick small{font-weight:400;font-size:13px;color:var(--sub);margin-left:12px}.pick .tabs{margin:0}
 .pick .clear{border-color:transparent;color:var(--g);text-decoration:underline}
-.art{fill:none;stroke:var(--g);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6;display:block;width:270px}
-.pick{position:relative}.pick .art{position:absolute;right:20px;bottom:0}.art.end{display:none;margin:0 auto -6px}
+.art{fill:none;stroke:var(--g);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8;display:block;width:286px;max-width:100%}
+.pick{position:relative}.pick .art{position:absolute;right:20px;bottom:0}.art.end{display:none;width:340px;margin:0 auto}
 
 .spot{padding-top:22px}.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);border:1px solid var(--line);border-top:2px solid var(--g)}
 .choose{display:flex;flex-direction:column;border-right:1px solid var(--line)}.choose button{flex:1;border:0;border-bottom:1px solid var(--line);background:#fff;color:var(--ink);text-align:left;font-size:15px;font-weight:700;line-height:1.5;padding:10px 16px;cursor:pointer}
