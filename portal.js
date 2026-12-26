@@ -29,6 +29,24 @@
     turn(0);
   }
 
+  // 音声解説。章を選ぶと、そこから再生する。
+  var audio = document.querySelector('.listen audio');
+  if (audio) {
+    var marks = Array.from(document.querySelectorAll('.listen [data-at]'));
+    marks.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        audio.currentTime = Number(a.dataset.at);
+        audio.play();
+      });
+    });
+    // いま流れている章に印を付ける。
+    audio.addEventListener('timeupdate', function () {
+      var now = marks.filter(function (a) { return Number(a.dataset.at) <= audio.currentTime; }).pop();
+      marks.forEach(function (a) { if (a === now) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    });
+  }
+
   // 知りたい分野。選択はこのブラウザのCookieにだけ残し、サーバーでは記録しない。
   var pick = document.querySelector('.pick');
   if (!pick) return;
