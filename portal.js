@@ -424,3 +424,227 @@
   });
   show();
 })();
+
+// 企業グループ・連合の関係図。下の「関係の一覧」を読んで描く。円は動かせる。JSが動かないときは一覧だけが見える。
+(function () {
+  var root = document.querySelector('.maps');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var el = function (name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    return parent.appendChild(e);
+  };
+  var build = function (box) {
+    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, W, H, svg;
+    var nodes = Array.from(box.querySelectorAll('.members li')).map(function (li) {
+      return { key: li.dataset.node, li: li, name: li.dataset.short, hub: li.dataset.node === box.dataset.hub, group: 'group' in li.dataset, page: !!li.querySelector('a'), deg: 0, vx: 0, vy: 0 };
+    });
+    var by = {};
+    nodes.forEach(function (n) { by[n.key] = n; });
+    var links = Array.from(box.querySelectorAll('.ties > li')).map(function (li) {
+      return { li: li, a: by[li.dataset.a], b: by[li.dataset.b], kind: li.dataset.kind, pending: 'pending' in li.dataset, mark: li.dataset.mark, shift: 0 };
+    });
+    links.forEach(function (l, i) {
+      l.a.deg++; l.b.deg++;
+      // 同じ2社に2本あるときは、並べて描く。
+      var twin = links.find(function (m, j) { return j < i && m.a === l.a && m.b === l.b; });
+      if (twin) { twin.shift = -4; l.shift = 4; }
+    });
+    nodes.forEach(function (n) { n.r = n.hub ? 19 : 8 + Math.min(6, n.deg); n.w = Math.max(n.r, Array.from(n.name).reduce(function (s, c) { return s + (c.charCodeAt(0) < 256 ? 7.4 : 13.4); }, 0) * (n.hub ? 1.16 : 1) / 2) + 5; });
+    var inside = function (n) {
+      n.x = Math.max(n.w + 4, Math.min(W - n.w - 4, n.x));
+      n.y = Math.max(n.r + 10, Math.min(H - n.r - 44, n.y));
+    };
+    var step = function (heat) {
+      var wide = Math.sqrt(W / H), far = Math.sqrt(W * H / nodes.length) * .8;
+      nodes.forEach(function (n, i) {
+        n.vx += (W / 2 - n.x) * (n.hub ? .06 : .016) / wide * heat; n.vy += (H / 2 - n.y) * (n.hub ? .06 : .016) * wide * heat;
+        for (var j = i + 1; j < nodes.length; j++) {
+          var m = nodes[j], dx = m.x - n.x, dy = m.y - n.y, d2 = Math.max(100, dx * dx / wide + dy * dy * wide), f = far * far * .05 / d2 * heat;
+          n.vx -= dx * f; n.vy -= dy * f; m.vx += dx * f; m.vy += dy * f;
+        }
+      });
+      links.forEach(function (l) {
+        var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - far) / d * .09 * heat;
+        l.a.vx += dx * f; l.a.vy += dy * f; l.b.vx -= dx * f; l.b.vy -= dy * f;
+      });
+      nodes.forEach(function (n) {
+        if (n.held) { n.vx = n.vy = 0; return; }
+        n.x += Math.max(-24, Math.min(24, n.vx)); n.y += Math.max(-24, Math.min(24, n.vy)); n.vx *= .55; n.vy *= .55;
+      });
+      // 円と名前が重ならないように離す。
+      for (var pass = 0; pass < 3; pass++) nodes.forEach(function (n, i) {
+        for (var j = i + 1; j < nodes.length; j++) {
+          var m = nodes[j], ox = n.w + m.w - Math.abs(m.x - n.x), top = m.y > n.y ? n : m, low = top === n ? m : n, oy = top.y + top.r + 24 - (low.y - low.r);
+          if (ox <= 0 || oy <= 0) continue;
+          var sx = m.x > n.x ? 1 : -1, part = n.held || m.held ? 1 : .5;
+          if (ox < oy) { if (!n.held) n.x -= sx * ox * part; if (!m.held) m.x += sx * ox * part; }
+          else { if (!top.held) top.y -= oy * part; if (!low.held) low.y += oy * part; }
+        }
+        inside(n);
+      });
+    };
+    var place = function () {
+      links.forEach(function (l) {
+        var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, sx = -uy * l.shift, sy = ux * l.shift;
+        var x2 = l.b.x - ux * (l.b.r + 3) + sx, y2 = l.b.y - uy * (l.b.r + 3) + sy;
+        l.line.setAttribute('x1', l.a.x + sx); l.line.setAttribute('y1', l.a.y + sy);
+        l.line.setAttribute('x2', l.tip ? x2 - ux * 6 : l.b.x + sx); l.line.setAttribute('y2', l.tip ? y2 - uy * 6 : l.b.y + sy);
+        if (l.tip) l.tip.setAttribute('points', [[x2, y2], [x2 - ux * 10 - uy * 5, y2 - uy * 10 + ux * 5], [x2 - ux * 10 + uy * 5, y2 - uy * 10 - ux * 5]].join(' '));
+        if (l.text) { l.text.setAttribute('x', (l.a.x + l.b.x) / 2); l.text.setAttribute('y', (l.a.y + l.b.y) / 2 + 4); }
+      });
+      nodes.forEach(function (n) { n.g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ' ' + n.y.toFixed(1) + ')'); });
+    };
+    // 触れている企業（無ければ選んだ企業）と、つながる相手だけを明るくする。
+    var light = function (key) {
+      var near = {};
+      links.forEach(function (l) {
+        var shown = !off[l.kind], mine = shown && (l.a.key === key || l.b.key === key);
+        if (mine) near[l.a.key] = near[l.b.key] = true;
+        [l.line, l.tip, l.text].forEach(function (e) {
+          if (!e) return;
+          e.style.display = shown ? '' : 'none';
+          e.classList.toggle('dim', !!key && !mine);
+          e.classList.toggle('near', mine);
+        });
+        l.li.hidden = !shown;
+      });
+      nodes.forEach(function (n) {
+        var alone = !links.some(function (l) { return !off[l.kind] && (l.a === n || l.b === n); });
+        n.g.classList.toggle('dim', key ? !near[n.key] && n.key !== key : alone);
+        n.g.classList.toggle('on', n.key === picked);
+        n.g.setAttribute('aria-pressed', String(n.key === picked));
+      });
+    };
+    var tell = function () {
+      info.textContent = '';
+      var n = by[picked], add = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return info.appendChild(e); };
+      if (!n) {
+        add('h3', '', '円を押すと関係が分かります');
+        add('p', '', 'つながる相手と、根拠になる記事や発表をここに出します。円はつまんで動かせます。');
+        return;
+      }
+      var who = add('div', 'who', '');
+      Array.from(n.li.childNodes).forEach(function (c) { who.appendChild(c.cloneNode(true)); });
+      var h = document.createElement('h3');
+      h.textContent = who.querySelector('b').textContent;
+      who.replaceChild(h, who.querySelector('b'));
+      add('button', 'clear', '選択を解除').addEventListener('click', function () { pick(''); });
+      var ul = add('ul', 'ties', '');
+      links.forEach(function (l) { if (!off[l.kind] && (l.a === n || l.b === n)) ul.appendChild(l.li.cloneNode(true)); });
+      info.scrollTop = 0;
+    };
+    var pick = function (key, quiet) {
+      picked = by[key] ? key : '';
+      light(picked); tell();
+      if (!quiet) history.replaceState(null, '', '#' + box.dataset.map + (picked ? ':' + picked : ''));
+      // 説明が図の下に来る狭い画面では、企業名が見えるところまで送る。
+      if (!quiet && picked && info.offsetTop > info.previousElementSibling.offsetTop) info.querySelector('.who').scrollIntoView({ block: 'nearest' });
+    };
+    var run = function () {
+      cancelAnimationFrame(moving);
+      (function next() {
+        step(heat); place(); heat *= .97;
+        if (heat > .04) moving = requestAnimationFrame(next);
+      })();
+    };
+    // 線の交わりと、線が他の円や名前に重なる数。少ない並びほど読みやすい。
+    var tangle = function () {
+      var bad = 0, side = function (p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); };
+      links.forEach(function (l, i) {
+        for (var j = i + 1; j < links.length; j++) {
+          var m = links[j];
+          if (l.a === m.a || l.a === m.b || l.b === m.a || l.b === m.b) continue;
+          if (side(l.a, l.b, m.a) * side(l.a, l.b, m.b) < 0 && side(m.a, m.b, l.a) * side(m.a, m.b, l.b) < 0) bad += 2;
+        }
+        nodes.forEach(function (n) {
+          if (n === l.a || n === l.b) return;
+          for (var t = .06; t < .95; t += .06) if (Math.abs(l.a.x + (l.b.x - l.a.x) * t - n.x) < n.w - 6 && l.a.y + (l.b.y - l.a.y) * t > n.y - n.r - 2 && l.a.y + (l.b.y - l.a.y) * t < n.y + n.r + 18) { bad += 1; return; }
+        });
+      });
+      return bad;
+    };
+    // いくつかの並びを試し、いちばん絡みの少ないものを使う。乱数を使わないので、毎回同じ形になる。
+    var arrange = function () {
+      var best = null;
+      for (var turn = 0; turn < 16; turn++) {
+        nodes.forEach(function (n, i) {
+          var way = i * 2.4 * (1 + turn * .37) + turn, out = n.hub ? 0 : .12 + .3 * ((i * (turn + 3)) % nodes.length) / nodes.length;
+          n.x = W / 2 + Math.cos(way) * W * out; n.y = H / 2 + Math.sin(way) * H * out; n.vx = n.vy = 0;
+        });
+        for (var t = 0; t < 260; t++) step(Math.max(.05, 1 - t / 250));
+        var bad = tangle();
+        if (!best || bad < best.bad) best = { bad: bad, at: nodes.map(function (n) { return [n.x, n.y]; }) };
+      }
+      nodes.forEach(function (n, i) { n.x = best.at[i][0]; n.y = best.at[i][1]; n.vx = n.vy = 0; });
+      box.dataset.tangle = best.bad;
+      heat = 0;
+    };
+    var draw = function () {
+      var graph = box.querySelector('.graph'), width = Math.round(graph.clientWidth);
+      if (!width || width === W) return;
+      cancelAnimationFrame(moving);
+      W = width; H = W > 640 ? Math.max(576, Math.min(656, Math.round(W * .72) + 16)) : 636;
+      graph.textContent = '';
+      svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': box.querySelector('h2').textContent + 'の関係図' }, graph);
+      links.forEach(function (l) {
+        var base = { 'data-kind': l.kind };
+        l.line = el('line', l.pending ? { 'data-kind': l.kind, 'data-pending': 1 } : base, svg);
+        l.tip = l.kind === '資本' ? el('polygon', { 'data-kind': l.kind, 'class': 'tip' }, svg) : null;
+      });
+      nodes.forEach(function (n) {
+        n.g = el('g', { 'class': 'node' + (n.hub ? ' hub' : ''), tabindex: 0, role: 'button', 'aria-label': n.li.querySelector('b').textContent + '、関係' + n.deg + '件' }, svg);
+        if (n.page) n.g.setAttribute('data-page', 1);
+        if (n.group) n.g.setAttribute('data-group', 1);
+        el('circle', { 'class': 'hit', r: Math.max(22, n.r + 4) }, n.g);
+        if (n.group) el('rect', { 'class': 'dot', x: -n.r * .9, y: -n.r * .9, width: n.r * 1.8, height: n.r * 1.8, rx: 3 }, n.g); else el('circle', { 'class': 'dot', r: n.r }, n.g);
+        el('text', { y: n.r + 16 }, n.g).textContent = n.name;
+        var from = null;
+        var at = function (e) { var r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+        n.g.addEventListener('pointerdown', function (e) { from = at(e); from.far = false; try { n.g.setPointerCapture(e.pointerId); } catch (x) { /* 取れなくても押すことはできる */ } });
+        n.g.addEventListener('pointermove', function (e) {
+          if (!from) return;
+          var p = at(e);
+          if (!from.far && Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 5) return;
+          from.far = n.held = true; n.x = p.x; n.y = p.y; inside(n);
+          if (heat < .3) { heat = .5; run(); }
+        });
+        var drop = function (e) { if (from && !from.far && e.type === 'pointerup') pick(picked === n.key ? '' : n.key); from = null; n.held = false; };
+        n.g.addEventListener('pointerup', drop);
+        n.g.addEventListener('pointercancel', drop);
+        n.g.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') light(n.key); });
+        n.g.addEventListener('pointerleave', function () { if (!from) light(picked); });
+        n.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(picked === n.key ? '' : n.key); } });
+      });
+      links.forEach(function (l) { l.text = l.mark ? el('text', { 'class': 'mark' }, svg) : null; if (l.text) l.text.textContent = l.mark; });
+      // 図だけを切り取っても出所が分かるように、図の中に書く。
+      el('text', { 'class': 'own', x: W - 10, y: H - 9 }, svg).textContent = '© 有限会社デジタルリサーチ';
+      arrange();
+      place(); light(picked);
+    };
+    box.querySelectorAll('.kinds button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        off[b.dataset.kind] = !off[b.dataset.kind];
+        b.setAttribute('aria-pressed', String(!off[b.dataset.kind]));
+        light(picked); tell();
+      });
+    });
+    box.querySelectorAll('.kinds, .board, .board + .note').forEach(function (e) { e.hidden = false; });
+    box.querySelector('details').open = false;
+    return { id: box.dataset.map, box: box, draw: draw, pick: pick };
+  };
+  var maps = Array.from(root.querySelectorAll('.map')).map(build), tabs = Array.from(root.querySelectorAll('.which button')), now;
+  var open = function (id, key, quiet) {
+    now = maps.find(function (m) { return m.id === id; }) || maps[0];
+    maps.forEach(function (m) { m.box.hidden = m !== now; });
+    tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.map === now.id)); });
+    now.draw(); now.pick(key, quiet);
+  };
+  var read = function () { var h = decodeURIComponent(location.hash.slice(1)).split(':'); open(h[0], h[1] || '', true); };
+  tabs.forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.map, ''); }); });
+  root.querySelector('.which').hidden = false;
+  window.addEventListener('hashchange', read);
+  window.addEventListener('resize', function () { now.draw(); });
+  read();
+})();
