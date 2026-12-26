@@ -262,20 +262,24 @@
   var form = root.querySelector('form'), list = root.querySelector('.firm-list'), sort = root.querySelector('[name=sort]');
   var count = root.querySelector('.bar b'), reset = root.querySelector('.reset'), empty = root.querySelector('.empty'), more = root.querySelector('.more button');
   var keys = Array.from(form.querySelectorAll('[data-key]'));
-  var state = { q: '', place: '', theme: '', kind: '', key: '', sort: 'new' }, limit = STEP;
+  var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: 'new' }, limit = STEP;
 
   // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
   function plain(text) {
     return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); })
       .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
   }
+  // 文章は読点ごとに分け、前後の語がつながって別の語に当たるのを防ぐ。
+  function parts(p) { return (p.querySelector('span').textContent + '|' + p.dataset.also).split(/[|、。]/).map(plain); }
+  function has(texts, word) { return texts.some(function (t) { return t.includes(word); }); }
   var rows = Array.from(list.children).map(function (li) {
-    var d = li.dataset;
-    return { li: li, find: d.find.split('|').map(plain), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
+    var d = li.dataset, biz = li.querySelector('.biz');
+    return { li: li, find: d.find.split('|').map(plain), tech: parts(li.querySelector('.tech')), work: parts(biz), biz: biz, year: Number(d.year), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
   });
   var byName = function (a, b) { return a.kana.localeCompare(b.kana, 'ja'); };
   var orders = {
     new: function (a, b) { return b.date.localeCompare(a.date) || b.lead - a.lead || byName(a, b); },
+    year: function (a, b) { return b.year - a.year || b.lead - a.lead || b.date.localeCompare(a.date) || byName(a, b); },
     lead: function (a, b) { return b.lead - a.lead || b.date.localeCompare(a.date) || byName(a, b); },
     name: byName
   };
@@ -284,8 +288,15 @@
     var words = state.q.split(/[\s　]+/).map(plain).filter(Boolean);
     var hits = rows.filter(function (r) {
       return ['place', 'theme', 'kind', 'key'].every(function (f) { return !state[f] || r[f].includes(state[f]); }) &&
-        words.every(function (w) { return r.find.some(function (name) { return name.includes(w); }); });
-    }).sort(orders[state.sort]);
+        words.every(function (w) { return state.in !== 'work' && has(r.find, w) || state.in !== 'name' && (has(r.tech, w) || has(r.work, w)); });
+    });
+    hits.forEach(function (r) {
+      var named = function (w) { return state.in !== 'work' && has(r.find, w); };
+      r.later = words.every(named) ? 0 : 1;
+      // 一覧に見えている社名と取り組みだけでは一致した理由が分からないとき、事業内容も出す。
+      r.biz.hidden = words.every(function (w) { return named(w) || has(r.tech, w); });
+    });
+    hits.sort(function (a, b) { return a.later - b.later || orders[state.sort](a, b); });
     rows.forEach(function (r) { r.li.hidden = true; });
     hits.forEach(function (r, i) { r.li.hidden = i >= limit; });
     list.append.apply(list, hits.map(function (r) { return r.li; }));
@@ -307,13 +318,14 @@
   function change(field, value) { state[field] = value; limit = STEP; paint(); save(); }
   function read() {
     var p = new URLSearchParams(location.search);
-    ['q', 'place', 'theme', 'kind', 'sort'].forEach(function (f) {
+    ['q', 'in', 'place', 'theme', 'kind', 'sort'].forEach(function (f) {
       var el = f === 'sort' ? sort : form.elements[f];
       if (p.get(f)) el.value = p.get(f);
-      else if (f === 'q') el.value = '';
+      else if (f === 'q' || f === 'in') el.value = '';
       else el.selectedIndex = 0;
       // 選択肢に無い値は無視する。
       if (el.selectedIndex === -1) el.selectedIndex = 0;
+      if (f === 'in' && !el.value) el.value = '';
       state[f] = el.value;
     });
     state.key = keys.some(function (b) { return b.dataset.key === p.get('key') && !b.disabled; }) ? p.get('key') : '';
@@ -322,12 +334,13 @@
 
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   form.elements.q.addEventListener('input', function () { change('q', this.value); });
+  Array.from(form.elements.in).forEach(function (r) { r.addEventListener('change', function () { change('in', this.value); }); });
   ['place', 'theme', 'kind'].forEach(function (f) { form.elements[f].addEventListener('change', function () { change(f, this.value); }); });
   sort.addEventListener('change', function () { change('sort', this.value); });
   keys.forEach(function (b) { b.addEventListener('click', function () { change('key', state.key === b.dataset.key ? '' : b.dataset.key); }); });
   reset.addEventListener('click', function () {
     form.reset();
-    ['q', 'place', 'theme', 'kind', 'key'].forEach(function (f) { state[f] = ''; });
+    ['q', 'in', 'place', 'theme', 'kind', 'key'].forEach(function (f) { state[f] = ''; });
     limit = STEP; paint(); save(); form.elements.q.focus();
   });
   more.addEventListener('click', function () {
