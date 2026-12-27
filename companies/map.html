@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-<title>企業グループ・連合の関係図｜デジタルリサーチ（仮サイト）</title>
-<link rel="stylesheet" href="../portal.css?v=a33fce7c">
+<title>業界マップ｜デジタルリサーチ（仮サイト）</title>
+<link rel="stylesheet" href="../portal.css?v=6c63bff3">
 </head>
 <body class="drp">
 <p class="draft">仮サイト（確認用）。試作版・掲載情報は確認中です。</p>
@@ -45,18 +45,20 @@
 <main id="main">
 <div class="in maps">
 <p class="back"><a href="../companies/">企業ディレクトリー</a></p>
-<h1>企業グループ・連合の関係図</h1>
+<h1>業界マップ</h1>
 <p class="trial">試作版・掲載情報は確認中</p>
-<p>出資、共同プロジェクト、受発注のつながりを、根拠の記事とあわせて見られます。画面例として2つの図を作りました。</p>
+<p>企業どうしの出資・提携・受発注を、週刊ニュースレターの見出しと各社の発表から読み解きます。画面例として2つの図を作りました。</p>
 <div class="tabs which" role="group" aria-label="図を選ぶ" hidden>
 	<button type="button" data-map="lh2" aria-pressed="false">液化水素サプライチェーン</button><button type="button" data-map="fc-truck" aria-pressed="false">大型車の燃料電池連合</button></div>
 <section class="map" data-map="lh2" data-hub="jse" aria-labelledby="map-lh2">
 	<h2 id="map-lh2">液化水素サプライチェーン</h2>
 	<p>海外でつくった水素を液体にして船で運ぶ計画です。中心の日本水素エネルギーに、重工、ガス、海運、建設、金融の会社が集まっています。</p>
 	<div class="kinds" role="group" aria-label="表示する関係" hidden>
-		<button type="button" data-kind="資本" aria-pressed="true"><i></i><b>資本</b><small>出資・子会社・合弁会社</small></button><button type="button" data-kind="連携" aria-pressed="true"><i></i><b>連携</b><small>共同プロジェクト・共同開発・覚書</small></button><button type="button" data-kind="受発注" aria-pressed="true"><i></i><b>受発注</b><small>設備や部品の供給、工事の受注</small></button>	</div>
+		<span>表示する関係</span>
+		<button type="button" data-kind="資本" aria-pressed="true"><i></i><b>資本</b><small>出資・子会社・合弁会社</small></button><button type="button" data-kind="連携" aria-pressed="true"><i></i><b>連携</b><small>共同プロジェクト・共同開発・覚書</small></button><button type="button" data-kind="受発注" aria-pressed="true"><i></i><b>受発注</b><small>設備や部品の供給、工事の受注</small></button>		<button type="button" class="wide" aria-pressed="false">大きく表示</button>
+	</div>
 	<div class="board" hidden><div class="graph"></div><div class="info" aria-live="polite"></div></div>
-	<p class="note" hidden>緑の円は企業ページがある会社、白い輪は企業ページがまだ無い会社、四角は共同の取り組みです。矢印は出資する側から受ける側へ、破線は手続き中の関係を示します。</p>
+	<p class="note" hidden>緑の円は企業ページがある会社、白い輪は企業ページがまだ無い会社、四角は共同の取り組みです。矢印は、出資する側から受ける側へ、発注する側から受注する側へ向いています。破線は手続き中の関係です。</p>
 	<details open>
 		<summary>関係の一覧（25件）</summary>
 		<ul class="members" hidden>
@@ -93,8 +95,8 @@
 															<li><small>発表・報道</small><a href="https://www.tokyo-h2-navi.metro.tokyo.lg.jp/assets/pdf/torikumi/event/h2-fc_expo2026/document_260318_06.pdf" target="_blank" rel="noopener">日本水素エネルギー「取り組みについて」（2026年3月18日、株主の一覧）</a></li>
 									</ul>
 			</li>
-						<li data-a="kawasaki" data-b="jse" data-kind="受発注">
-				<h3>川崎重工業 ― 日本水素エネルギー（JSE）</h3>
+						<li data-a="jse" data-b="kawasaki" data-kind="受発注">
+				<h3>日本水素エネルギー（JSE） → 川崎重工業</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>4万m³型の液化水素運搬船と、川崎市の液化水素基地の建設を受け持ちます。</p>
 				<ul class="proof">
@@ -258,8 +260,8 @@
 										<li><small>2024/11/26　HYDROGEN WEEKLY No.198</small><a href="../article-3363-1.html">商船三井と関西電力、液化水素運搬船の運行・安全性等の詳細調査を共同で実施</a></li>
 														</ul>
 			</li>
-						<li data-a="ebara" data-b="kawasaki" data-kind="受発注">
-				<h3>荏原製作所 ― 川崎重工業</h3>
+						<li data-a="kawasaki" data-b="ebara" data-kind="受発注">
+				<h3>川崎重工業 → 荏原製作所</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>川崎市の液化水素基地に納める液化水素ポンプと圧縮機を、川崎重工業から一括で受注しました。</p>
 				<ul class="proof">
@@ -267,24 +269,24 @@
 															<li><small>発表・報道</small><a href="https://www.logi-today.com/925387" target="_blank" rel="noopener">LOGISTICS TODAY「液化水素基地の心臓部を一括受注」（2026年3月17日）</a></li>
 									</ul>
 			</li>
-						<li data-a="ihi" data-b="kawasaki" data-kind="受発注">
-				<h3>IHI ― 川崎重工業</h3>
+						<li data-a="kawasaki" data-b="ihi" data-kind="受発注">
+				<h3>川崎重工業 → IHI</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>川崎市の液化水素基地で、自然に気化したガスを扱う圧縮機を受注しました。</p>
 				<ul class="proof">
 										<li><small>2026/10/14　HYDROGEN WEEKLY No.288</small><a href="../article-4374-3.html">IHI、川崎重工から「川崎 LH₂ターミナル」向けに液化水素ボイルオフガス圧縮機を受注</a></li>
 														</ul>
 			</li>
-						<li data-a="kobelco" data-b="kawasaki" data-kind="受発注">
-				<h3>神戸製鋼所 ― 川崎重工業</h3>
+						<li data-a="kawasaki" data-b="kobelco" data-kind="受発注">
+				<h3>川崎重工業 → 神戸製鋼所</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>液化水素運搬船で、燃料ガスを送る圧縮機の供給契約を結びました。</p>
 				<ul class="proof">
 										<li><small>2026/09/25　HYDROGEN WEEKLY No.285</small><a href="../article-4299-7.html">神戸製鋼所と川崎重工業、液化水素運搬船向け燃料ガス供給用圧縮機の供給契約を締結</a></li>
 														</ul>
 			</li>
-						<li data-a="jfe" data-b="jse" data-kind="受発注">
-				<h3>JFEエンジニアリング ― 日本水素エネルギー（JSE）</h3>
+						<li data-a="jse" data-b="jfe" data-kind="受発注">
+				<h3>日本水素エネルギー（JSE） → JFEエンジニアリング</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>川崎臨海部の高圧水素パイプラインの設計・調達・建設を受注しました。</p>
 				<ul class="proof">
@@ -312,14 +314,16 @@
 			</li>
 					</ul>
 	</details>
-</section>
+	<aside class="strip" aria-label="関連する資料"><p>「貯蔵・輸送・供給」をさらに詳しく調べる</p><ul class="cards"><li><a href="https://digital-research.co.jp/contact/"><small>受託調査</small><b>個別テーマの調査を承ります</b><span>調査について相談する</span></a></li><li class="duo"><small>週刊ニュースレター</small><b>HYDROGEN WEEKLY</b><p><a href="https://digital-research.co.jp/?dr_public_weekly_sample=1" target="_blank" rel="noopener">見本PDFを読む</a> <a href="https://digital-research.co.jp/1722/">購読案内・料金</a></p></li></ul></aside></section>
 <section class="map" data-map="fc-truck" data-hub="cellcentric" aria-labelledby="map-fc-truck">
 	<h2 id="map-fc-truck">大型車の燃料電池連合</h2>
 	<p>競い合うトラック大手が、燃料電池の会社cellcentricを共同で持とうとしています。日野と三菱ふそうの統合会社や、欧州の水素の供給網にもつながります。</p>
 	<div class="kinds" role="group" aria-label="表示する関係" hidden>
-		<button type="button" data-kind="資本" aria-pressed="true"><i></i><b>資本</b><small>出資・子会社・合弁会社</small></button><button type="button" data-kind="連携" aria-pressed="true"><i></i><b>連携</b><small>共同プロジェクト・共同開発・覚書</small></button><button type="button" data-kind="受発注" aria-pressed="true"><i></i><b>受発注</b><small>設備や部品の供給、工事の受注</small></button>	</div>
+		<span>表示する関係</span>
+		<button type="button" data-kind="資本" aria-pressed="true"><i></i><b>資本</b><small>出資・子会社・合弁会社</small></button><button type="button" data-kind="連携" aria-pressed="true"><i></i><b>連携</b><small>共同プロジェクト・共同開発・覚書</small></button><button type="button" data-kind="受発注" aria-pressed="true"><i></i><b>受発注</b><small>設備や部品の供給、工事の受注</small></button>		<button type="button" class="wide" aria-pressed="false">大きく表示</button>
+	</div>
 	<div class="board" hidden><div class="graph"></div><div class="info" aria-live="polite"></div></div>
-	<p class="note" hidden>緑の円は企業ページがある会社、白い輪は企業ページがまだ無い会社、四角は共同の取り組みです。矢印は出資する側から受ける側へ、破線は手続き中の関係を示します。</p>
+	<p class="note" hidden>緑の円は企業ページがある会社、白い輪は企業ページがまだ無い会社、四角は共同の取り組みです。矢印は、出資する側から受ける側へ、発注する側から受注する側へ向いています。破線は手続き中の関係です。</p>
 	<details open>
 		<summary>関係の一覧（26件）</summary>
 		<ul class="members" hidden>
@@ -499,8 +503,8 @@
 															<li><small>発表・報道</small><a href="https://global.toyota/en/newsroom/corporate/44837216.html" target="_blank" rel="noopener">トヨタ「欧州の水素トラック」（2026年9月）</a></li>
 									</ul>
 			</li>
-						<li data-a="bosch" data-b="cellcentric" data-kind="受発注">
-				<h3>Bosch ― cellcentric</h3>
+						<li data-a="cellcentric" data-b="bosch" data-kind="受発注">
+				<h3>cellcentric → Bosch</h3>
 				<p class="kind"><i></i>受発注</p>
 				<p>空気圧縮機を長期供給する契約が、2021年に報じられています。</p>
 				<ul class="proof">
@@ -583,13 +587,13 @@
 			</li>
 					</ul>
 	</details>
-</section>
+	<aside class="strip" aria-label="関連する資料"><p>「モビリティ」をさらに詳しく調べる</p><ul class="cards"><li><a href="https://digital-research.co.jp/3170/"><small>調査レポート</small><b>2024年度版 世界の燃料電池（Ⅰ）市場編</b><span>目次・価格を見る</span></a></li><li class="duo"><small>週刊ニュースレター</small><b>FUEL CELL WEEKLY</b><p><a href="https://digital-research.co.jp/?dr_public_weekly_sample=1" target="_blank" rel="noopener">見本PDFを読む</a> <a href="https://digital-research.co.jp/1701/">購読案内・料金</a></p></li><li><a href="https://digital-research.co.jp/contact/"><small>受託調査</small><b>個別テーマの調査を承ります</b><span>調査について相談する</span></a></li></ul></aside></section>
 <p class="note">Weeklyの見出しと、各社の発表・報道をもとに2026/12/27にまとめました。関係は発表の時点のもので、すべてのつながりを載せたものではありません。</p>
 </div>
 </main>
 <footer class="foot"><div class="in">
 	<a href="https://digital-research.co.jp/company/">会社案内</a><a href="https://digital-research.co.jp/contact/">お問合せ</a><a href="https://digital-research.co.jp/usces-cart/">カート</a><a href="https://digital-research.co.jp/privacypolicy/">プライバシーポリシー</a><a href="https://digital-research.co.jp/tokusho/">特定商取引法に関する記述</a><a href="https://digital-research.co.jp/new_posts/">お知らせ・新刊情報</a><a href="https://digital-research.co.jp/figures/">Figures</a>	<p>有限会社 デジタルリサーチ</p>
 </div></footer>
-<script src="../portal.js?v=a7f3b78d"></script>
+<script src="../portal.js?v=d7e25752"></script>
 </body>
 </html>

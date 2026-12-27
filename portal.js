@@ -425,7 +425,7 @@
   show();
 })();
 
-// 企業グループ・連合の関係図。下の「関係の一覧」を読んで描く。円は動かせる。JSが動かないときは一覧だけが見える。
+// 業界マップ。下の「関係の一覧」を読んで描く。円は動かせる。JSが動かないときは一覧だけが見える。
 (function () {
   var root = document.querySelector('.maps');
   if (!root) return;
@@ -436,7 +436,7 @@
     return parent.appendChild(e);
   };
   var build = function (box) {
-    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, W, H, svg;
+    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, W, H, svg, zoom = 1;
     var nodes = Array.from(box.querySelectorAll('.members li')).map(function (li) {
       return { key: li.dataset.node, li: li, name: li.dataset.short, hub: li.dataset.node === box.dataset.hub, group: 'group' in li.dataset, page: !!li.querySelector('a'), deg: 0, vx: 0, vy: 0 };
     });
@@ -447,11 +447,11 @@
     });
     links.forEach(function (l, i) {
       l.a.deg++; l.b.deg++;
-      // 同じ2社に2本あるときは、並べて描く。
-      var twin = links.find(function (m, j) { return j < i && m.a === l.a && m.b === l.b; });
-      if (twin) { twin.shift = -4; l.shift = 4; }
+      // 同じ2社に2本あるときは、並べて描く。向きが逆なら、ずらす側も逆になる。
+      var twin = links.find(function (m, j) { return j < i && (m.a === l.a && m.b === l.b || m.a === l.b && m.b === l.a); });
+      if (twin) { twin.shift = -4; l.shift = twin.a === l.a ? 4 : -4; }
     });
-    nodes.forEach(function (n) { n.r = n.hub ? 19 : 8 + Math.min(6, n.deg); n.w = Math.max(n.r, Array.from(n.name).reduce(function (s, c) { return s + (c.charCodeAt(0) < 256 ? 7.4 : 13.4); }, 0) * (n.hub ? 1.16 : 1) / 2) + 5; });
+    var size = function (n) { n.r = n.hub ? 19 : 8 + Math.min(6, n.deg); n.w = Math.max(n.r, Array.from(n.name).reduce(function (s, c) { return s + (c.charCodeAt(0) < 256 ? 7.4 : 13.4); }, 0) * zoom * (n.hub ? 1.16 : 1) / 2) + 5; };
     var inside = function (n) {
       n.x = Math.max(n.w + 4, Math.min(W - n.w - 4, n.x));
       n.y = Math.max(n.r + 10, Math.min(H - n.r - 44, n.y));
@@ -488,7 +488,10 @@
     var place = function () {
       links.forEach(function (l) {
         var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, sx = -uy * l.shift, sy = ux * l.shift;
-        var x2 = l.b.x - ux * (l.b.r + 3) + sx, y2 = l.b.y - uy * (l.b.r + 3) + sy;
+        // 矢印の先は円の手前。下から来る線は、企業名に隠れないように名前の手前で止める。
+        var gap = l.b.r + 3, low = l.b.r + 7 + 14 * zoom;
+        if (uy < 0 && Math.abs(ux / uy) * gap < l.b.w) gap = Math.min(d - 14, Math.max(gap, Math.min(low / -uy, l.b.w / Math.max(.001, Math.abs(ux)))));
+        var x2 = l.b.x - ux * gap + sx, y2 = l.b.y - uy * gap + sy;
         l.line.setAttribute('x1', l.a.x + sx); l.line.setAttribute('y1', l.a.y + sy);
         l.line.setAttribute('x2', l.tip ? x2 - ux * 6 : l.b.x + sx); l.line.setAttribute('y2', l.tip ? y2 - uy * 6 : l.b.y + sy);
         if (l.tip) l.tip.setAttribute('points', [[x2, y2], [x2 - ux * 10 - uy * 5, y2 - uy * 10 + ux * 5], [x2 - ux * 10 + uy * 5, y2 - uy * 10 - ux * 5]].join(' '));
@@ -583,15 +586,18 @@
     };
     var draw = function () {
       var graph = box.querySelector('.graph'), width = Math.round(graph.clientWidth);
-      if (!width || width === W) return;
+      var tall = box.classList.contains('big') ? Math.max(480, graph.clientHeight) : width > 640 ? Math.max(576, Math.min(656, Math.round(width * .72) + 16)) : 636;
+      if (!width || width === W && tall === H) return;
       cancelAnimationFrame(moving);
-      W = width; H = W > 640 ? Math.max(576, Math.min(656, Math.round(W * .72) + 16)) : 636;
+      // 幅があるときは、企業名を大きくする。
+      W = width; H = tall; zoom = W > 640 ? 15 / 13 : 1;
+      nodes.forEach(size);
       graph.textContent = '';
-      svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': box.querySelector('h2').textContent + 'の関係図' }, graph);
+      svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'class': zoom > 1 ? 'large' : '', 'aria-label': box.querySelector('h2').textContent + 'の関係図' }, graph);
       links.forEach(function (l) {
         var base = { 'data-kind': l.kind };
         l.line = el('line', l.pending ? { 'data-kind': l.kind, 'data-pending': 1 } : base, svg);
-        l.tip = l.kind === '資本' ? el('polygon', { 'data-kind': l.kind, 'class': 'tip' }, svg) : null;
+        l.tip = l.kind !== '連携' ? el('polygon', { 'data-kind': l.kind, 'class': 'tip' }, svg) : null;
       });
       nodes.forEach(function (n) {
         n.g = el('g', { 'class': 'node' + (n.hub ? ' hub' : ''), tabindex: 0, role: 'button', 'aria-label': n.li.querySelector('b').textContent + '、関係' + n.deg + '件' }, svg);
@@ -599,7 +605,7 @@
         if (n.group) n.g.setAttribute('data-group', 1);
         el('circle', { 'class': 'hit', r: Math.max(22, n.r + 4) }, n.g);
         if (n.group) el('rect', { 'class': 'dot', x: -n.r * .9, y: -n.r * .9, width: n.r * 1.8, height: n.r * 1.8, rx: 3 }, n.g); else el('circle', { 'class': 'dot', r: n.r }, n.g);
-        el('text', { y: n.r + 16 }, n.g).textContent = n.name;
+        el('text', { y: n.r + 3 + 13 * zoom }, n.g).textContent = n.name;
         var from = null;
         var at = function (e) { var r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
         n.g.addEventListener('pointerdown', function (e) { from = at(e); from.far = false; try { n.g.setPointerCapture(e.pointerId); } catch (x) { /* 取れなくても押すことはできる */ } });
@@ -623,21 +629,34 @@
       arrange();
       place(); light(picked);
     };
-    box.querySelectorAll('.kinds button').forEach(function (b) {
+    box.querySelectorAll('.kinds [data-kind]').forEach(function (b) {
       b.addEventListener('click', function () {
         off[b.dataset.kind] = !off[b.dataset.kind];
         b.setAttribute('aria-pressed', String(!off[b.dataset.kind]));
         light(picked); tell();
       });
     });
+    // 図を画面いっぱいに広げる。広げている間は、後ろの部分を操作できないようにする。
+    var wide = box.querySelector('.wide');
+    var grow = function (on) {
+      if (on === box.classList.contains('big')) return;
+      box.classList.toggle('big', on);
+      document.documentElement.classList.toggle('held', on);
+      wide.textContent = on ? '元の大きさに戻す' : '大きく表示';
+      wide.setAttribute('aria-pressed', String(on));
+      for (var e = box; e !== document.body; e = e.parentElement) Array.from(e.parentElement.children).forEach(function (s) { if (s !== e) s.inert = on; });
+      draw();
+    };
+    wide.addEventListener('click', function () { grow(!box.classList.contains('big')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('big')) { grow(false); wide.focus(); } });
     box.querySelectorAll('.kinds, .board, .board + .note').forEach(function (e) { e.hidden = false; });
     box.querySelector('details').open = false;
-    return { id: box.dataset.map, box: box, draw: draw, pick: pick };
+    return { id: box.dataset.map, box: box, draw: draw, pick: pick, grow: grow };
   };
   var maps = Array.from(root.querySelectorAll('.map')).map(build), tabs = Array.from(root.querySelectorAll('.which button')), now;
   var open = function (id, key, quiet) {
     now = maps.find(function (m) { return m.id === id; }) || maps[0];
-    maps.forEach(function (m) { m.box.hidden = m !== now; });
+    maps.forEach(function (m) { m.grow(false); m.box.hidden = m !== now; });
     tabs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.map === now.id)); });
     now.draw(); now.pick(key, quiet);
   };
