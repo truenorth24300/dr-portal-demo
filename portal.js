@@ -255,7 +255,7 @@
   var form = root.querySelector('form'), list = root.querySelector('.firm-list'), sort = root.querySelector('[name=sort]');
   var count = root.querySelector('.bar b'), reset = root.querySelector('.reset'), empty = root.querySelector('.empty'), more = root.querySelector('.more button');
   var keys = Array.from(form.querySelectorAll('[data-key]'));
-  var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: 'year' }, limit = STEP;
+  var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: '' }, limit = STEP;
 
   // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
   function plain(text) {
@@ -263,31 +263,51 @@
       .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
   }
   // 文章は読点ごとに分け、前後の語がつながって別の語に当たるのを防ぐ。
-  function parts(p) {
-    var span = p.querySelector('span'), text = span.textContent, flat = '', at = [];
-    // 比べる形にした1文字ごとに、元の文章での位置を覚えておく。強調するときに使う。
+  // 比べる形にした1文字ごとに、元の文章での位置（強調に使う）と、英単語の頭かどうか（小文字から大文字に変わる所も頭とみなす）を覚えておく。
+  function key(text) {
+    var flat = '', at = [], head = [], last = '';
     Array.from(text).reduce(function (i, c) {
-      var s = /[、。]/.test(c) ? '|' : plain(c);
-      for (var n = 0; n < s.length; n++) at.push([i, i + c.length]);
+      var s = /[、。]/.test(c) ? '|' : plain(c), first = !/[0-9\p{Script=Latin}]/u.test(last) || /\p{Ll}/u.test(last) && /\p{Lu}/u.test(c);
+      for (var n = 0; n < s.length; n++) { at.push([i, i + c.length]); head.push(first); }
       flat += s;
+      last = c.normalize('NFKC').slice(-1);
       return i + c.length;
     }, 0);
-    var also = p.dataset.also.split('|').filter(Boolean).map(function (x) { return x.split('=').map(plain); });
-    return { span: span, text: text, flat: flat, at: at, also: also };
+    return { flat: flat, at: at, head: head };
   }
-  function has(names, word) { return names.some(function (t) { return t.includes(word); }); }
-  function says(part, word) { return part.flat.includes(word) || part.also.some(function (x) { return x[0].includes(word); }); }
+  function parts(p) {
+    var span = p.querySelector('span'), part = key(span.textContent);
+    part.span = span;
+    part.text = span.textContent;
+    part.also = p.dataset.also.split('|').filter(Boolean).map(function (x) { return x.split('=').map(key); });
+    return part;
+  }
+  // 語が当たる位置。英数字3文字までの語（MAN、GEなど）は、英単語の途中（Germanyなど）には当てない。
+  function spots(k, word) {
+    var short = /^[a-z0-9]{1,3}$/.test(word), found = [];
+    for (var i = k.flat.indexOf(word); word && i > -1; i = k.flat.indexOf(word, i + 1)) {
+      if (!short || k.head[i]) found.push(i);
+    }
+    return found;
+  }
+  function hit(k, word) { return spots(k, word).length > 0; }
+  // 英数字の語が、1語まるごと一致するか（MITは、Mitsubishiより「MIT」を先にする）。日本語の語は、一致すればよい。
+  function whole(k, word) {
+    return spots(k, word).some(function (i) { var n = i + word.length; return !/^[a-z0-9]+$/.test(word) || k.head[i] && (n === k.flat.length || k.head[n] || !/[a-z0-9]/.test(k.flat[n])); });
+  }
+  function has(names, word) { return names.some(function (k) { return hit(k, word); }); }
+  function says(part, word) { return hit(part, word) || part.also.some(function (x) { return hit(x[0], word); }); }
   // 当たった語に印を付ける。別の書き方で当たったときは、文章にある方の語に付ける。
   function mark(part, words) {
     var on = [];
     words.forEach(function (w) {
       // そのまま書いてあるときも、同じ意味の語（液体水素と液化水素など）があれば両方に付ける。
-      var here = part.flat.includes(w);
-      var find = part.also.filter(function (x) { return here ? x[0] === w : x[0].includes(w); }).map(function (x) { return x[1]; }).concat(here ? w : []);
+      var here = hit(part, w);
+      var find = part.also.filter(function (x) { return here ? x[0].flat === w : hit(x[0], w); }).map(function (x) { return x[1].flat; }).concat(here ? w : []);
       find.forEach(function (f) {
-        for (var i = part.flat.indexOf(f); f && i > -1; i = part.flat.indexOf(f, i + f.length)) {
+        spots(part, f).forEach(function (i) {
           for (var n = part.at[i][0]; n < part.at[i + f.length - 1][1]; n++) on[n] = true;
-        }
+        });
       });
     });
     part.span.textContent = '';
@@ -300,7 +320,7 @@
   }
   var rows = Array.from(list.children).map(function (li) {
     var d = li.dataset, biz = li.querySelector('.biz');
-    return { li: li, find: d.find.split('|').map(plain), tech: parts(li.querySelector('.tech')), work: parts(biz), biz: biz, year: Number(d.year), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
+    return { li: li, find: d.find.split('|').map(key), tech: parts(li.querySelector('.tech')), work: parts(biz), biz: biz, year: Number(d.year), place: d.placeOf.split('|'), theme: d.themes.split('|'), kind: [d.kind], key: d.keys.split('|'), date: d.new, lead: Number(d.lead), kana: d.kana };
   });
   var byName = function (a, b) { return a.kana.localeCompare(b.kana, 'ja'); };
   var orders = {
@@ -309,6 +329,10 @@
     lead: function (a, b) { return b.lead - a.lead || b.date.localeCompare(a.date) || byName(a, b); },
     name: byName
   };
+  // 社名に一致した企業を先に、その中は直近12か月の掲載件数順。
+  orders.fit = function (a, b) { return a.later - b.later || orders.year(a, b); };
+  // 並び順を選んでいないときは、検索語があれば関連度順、無ければ掲載件数順。関連度順は検索語があるときだけ選べる。
+  function order() { return state.sort || (state.q ? 'fit' : 'year'); }
 
   function paint() {
     var words = state.q.split(/[\s　]+/).map(plain).filter(Boolean);
@@ -318,11 +342,13 @@
     });
     hits.forEach(function (r) {
       var named = function (w) { return state.in !== 'work' && has(r.find, w); };
-      r.later = words.every(named) ? 0 : 1;
+      r.later = !words.every(named) ? 2 : words.every(function (w) { return r.find.some(function (k) { return whole(k, w); }); }) ? 0 : 1;
       // 一覧に見えている社名と取り組みだけでは一致した理由が分からないとき、事業内容も出す。
       r.biz.hidden = words.every(function (w) { return named(w) || says(r.tech, w); });
     });
-    hits.sort(function (a, b) { return a.later - b.later || orders[state.sort](a, b); });
+    sort.querySelector('[value=fit]').disabled = !state.q;
+    sort.value = order();
+    hits.sort(orders[order()]);
     rows.forEach(function (r) { r.li.hidden = true; });
     hits.forEach(function (r, i) {
       r.li.hidden = i >= limit;
@@ -337,12 +363,24 @@
     keys.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.key === state.key)); });
     return hits;
   }
-  function save() {
+  function link() {
     var p = new URLSearchParams();
-    Object.keys(state).forEach(function (f) { if (state[f] && !(f === 'sort' && state[f] === 'year')) p.set(f, state[f]); });
+    Object.keys(state).forEach(function (f) { if (state[f]) p.set(f, state[f]); });
     if (limit > STEP) p.set('n', limit);
     var q = p.toString();
-    try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) { /* 残せない環境でも、この画面の中では使える */ }
+    return location.pathname + (q ? '?' + q : '');
+  }
+  // 企業ページに「検索結果に戻る」を出すため、条件と件数をこのタブにだけ残す。
+  function keep() {
+    var words = [state.q.trim(), state.place, state.theme, state.kind, state.key].filter(Boolean).join('・');
+    try {
+      if (words) sessionStorage.setItem('drp-firms', JSON.stringify({ url: link(), text: words + ' ' + count.textContent + '件' }));
+      else sessionStorage.removeItem('drp-firms');
+    } catch (e) { /* 残せない環境では、企業ページに出さない */ }
+  }
+  function save() {
+    try { history.replaceState(null, '', link()); } catch (e) { /* 残せない環境でも、この画面の中では使える */ }
+    keep();
   }
   function change(field, value) { state[field] = value; limit = STEP; paint(); save(); }
   function read() {
@@ -355,7 +393,7 @@
       // 選択肢に無い値は無視する。
       if (el.selectedIndex === -1) el.selectedIndex = 0;
       if (f === 'in' && !el.value) el.value = '';
-      state[f] = el.value;
+      state[f] = f === 'sort' && (!p.get('sort') || el.value === 'fit') ? '' : el.value;
     });
     state.key = keys.some(function (b) { return b.dataset.key === p.get('key') && !b.disabled; }) ? p.get('key') : '';
     limit = Math.min(rows.length, Math.max(STEP, parseInt(p.get('n'), 10) || STEP));
@@ -365,7 +403,7 @@
   form.elements.q.addEventListener('input', function () { change('q', this.value); });
   Array.from(form.elements.in).forEach(function (r) { r.addEventListener('change', function () { change('in', this.value); }); });
   ['place', 'theme', 'kind'].forEach(function (f) { form.elements[f].addEventListener('change', function () { change(f, this.value); }); });
-  sort.addEventListener('change', function () { change('sort', this.value); });
+  sort.addEventListener('change', function () { change('sort', this.value === 'fit' ? '' : this.value); });
   keys.forEach(function (b) { b.addEventListener('click', function () { change('key', state.key === b.dataset.key ? '' : b.dataset.key); }); });
   reset.addEventListener('click', function () {
     form.reset();
@@ -379,24 +417,42 @@
     save();
     hits[from].li.querySelector('a').focus();
   });
+  // 「戻る」でこの画面がそのまま出たときも、いまの条件を残し直す。
+  window.addEventListener('pageshow', function (e) { if (e.persisted) keep(); });
   form.hidden = false;
   sort.parentNode.hidden = false;
   read();
   paint();
+  keep();
+})();
+
+// 企業ページ：検索から来たときは、条件と件数を付けて検索結果へ戻す。企業・記事・業界マップ以外の画面を開いたら忘れる。
+(function () {
+  if (document.querySelector('.firms')) return;
+  var last = null, back = document.querySelector('.firm .back');
+  try {
+    if (!document.querySelector('.firm,.piece,.maps')) sessionStorage.removeItem('drp-firms');
+    last = JSON.parse(sessionStorage.getItem('drp-firms'));
+  } catch (e) { /* 読めない環境では出さない */ }
+  if (!back || !last) return;
+  var a = document.createElement('a');
+  a.href = last.url;
+  a.textContent = '← 検索結果に戻る（' + last.text + '）';
+  back.prepend(a);
 })();
 
 // 企業ページ：過去の記事の「主語として登場」の切り替えと「残りを表示」。
 (function () {
   var past = document.querySelector('.past');
   if (!past) return;
-  var limit = Number(past.dataset.limit), rows = Array.from(past.querySelectorAll('.list li'));
-  var tabs = past.querySelector('.tabs'), more = past.querySelector('.more button'), lead = '', all = false;
+  var STEP = 30, first = Number(past.dataset.limit), limit = first, rows = Array.from(past.querySelectorAll('.list li'));
+  var tabs = past.querySelector('.tabs'), more = past.querySelector('.more button'), lead = '';
   function show() {
     var hits = rows.filter(function (r) { return !lead || r.dataset.lead; });
     rows.forEach(function (r) { r.hidden = true; });
-    hits.forEach(function (r, i) { r.hidden = !all && i >= limit; });
-    more.hidden = all || hits.length <= limit;
-    more.textContent = '残り' + (hits.length - limit) + '本を表示';
+    hits.forEach(function (r, i) { r.hidden = i >= limit; });
+    more.hidden = hits.length <= limit;
+    more.textContent = 'さらに表示（残り' + (hits.length - limit) + '本）';
     return hits;
   }
   if (tabs) {
@@ -405,13 +461,15 @@
       var b = e.target.closest('button');
       if (!b) return;
       lead = b.dataset.lead;
+      limit = first;
       tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       show();
     });
   }
   more.addEventListener('click', function () {
-    all = true;
-    var next = show()[limit];
+    var from = limit;
+    limit += STEP;
+    var next = show()[from];
     next.tabIndex = -1;
     next.focus();
   });
