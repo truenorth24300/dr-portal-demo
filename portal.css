@@ -152,6 +152,13 @@
 .past .tabs{margin:12px 0 4px}.sources{font-size:13px}.sources li{overflow-wrap:anywhere;padding:3px 0}
 @media(max-width:860px){.facts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.firms .filter{grid-template-columns:repeat(2,minmax(0,1fr))}.firms .filter>label{grid-column:auto}.firms .filter>.wide,.scope{grid-column:1/-1}.cols{grid-template-columns:minmax(0,1fr)}.cols .body,.cols .facts{grid-column:1;grid-row:auto}.filter .keys button{grid-column:auto;min-width:38px;min-height:40px}.keys b{line-height:40px}}
 @media(max-width:520px){.firm-list li{grid-template-columns:minmax(0,1fr)}.firm-list dl{display:flex;flex-wrap:wrap;gap:4px 20px}.bar label{margin-left:0}.firm-list dl div{gap:6px}.keys{display:block}.trial small{display:block;margin:0}.stats div{flex-basis:7.5em}}
+/* 企業ページの製品・納入実績・提携先 */
+.gear ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.gear li{padding:10px 0;border-bottom:1px solid #e3ebe7}.gear li p{font-size:14px;line-height:1.6;margin:0}.gear li small{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.gear .what{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-variant-numeric:tabular-nums}.gear .what>:first-child{font-size:15px;font-weight:700}
+.gear .step{border:1px solid var(--line);padding:0 8px;font-size:13px;line-height:1.6}.gear [data-step="稼働"]{background:var(--g);border-color:var(--g);color:#fff}.gear [data-step="試運転"],.gear [data-step="実証"],.gear [data-step="納入"]{border-color:var(--g);color:#075c47}
+.gear .notice{font-size:14px;line-height:1.7;background:var(--soft);padding:10px 14px;margin:8px 0}
+.gear .notice small{font-size:13px}.gear ul+.note{margin-top:8px}
+@media(max-width:520px){.gear .what>:first-child{flex-basis:100%}}
 /* 企業グループ・連合の関係図 */
 .to-map a{font-weight:700}.to-map small{display:block;font-size:13px;color:var(--sub)}
 .maps{padding-block:32px 56px}.maps .back{font-size:14px;margin-bottom:14px}.maps h1{font-size:clamp(24px,3vw,32px);font-weight:900;margin-bottom:8px}.maps .trial+p{margin-top:8px}
