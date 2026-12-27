@@ -518,8 +518,10 @@
       nodes.forEach(function (n) { n.g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ' ' + n.y.toFixed(1) + ')'); });
     };
     // 触れている企業（無ければ選んだ企業）と、つながる相手だけを明るくする。
+    var count = box.querySelector('.count');
     var light = function (key) {
-      var near = {};
+      var near = {}, left = links.filter(function (l) { return !off[l.kind]; }).length;
+      count.textContent = left < links.length ? left + '件／全' + links.length + '件' : left + '件';
       links.forEach(function (l) {
         var shown = !off[l.kind], mine = shown && (l.a.key === key || l.b.key === key);
         if (mine) near[l.a.key] = near[l.b.key] = true;
