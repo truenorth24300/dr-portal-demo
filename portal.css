@@ -166,7 +166,7 @@
 @media(max-width:520px){.gear .what>:first-child{flex-basis:100%}}
 /* 業界マップ */
 .to-maps{margin-block:30px}.to-maps>p{font-size:14px;margin-top:8px}.to-maps .links{font-size:15px;gap:0 24px}
-.to-map a{font-weight:700}.to-map small{display:block;font-size:13px;color:var(--sub)}
+.to-map>a{font-weight:700}.to-map small{display:block;font-size:13px;color:var(--sub)}
 .maps{padding-block:32px 56px}.maps .back{font-size:14px;margin-bottom:14px}.maps h1{font-size:clamp(24px,3vw,32px);font-weight:900;margin-bottom:8px}.maps .trial+p{margin-top:8px}
 .maps .which{margin:18px 0 0}.map{margin-top:22px}.map h2{font-size:21px;margin-bottom:6px}
 .map [data-kind]{--k:#c98500}.map [data-kind=連携]{--k:#3987e5}.map [data-kind=受発注]{--k:#d55181}
