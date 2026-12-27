@@ -66,7 +66,7 @@
   function paint() {
     buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(chosen.includes(b.dataset.theme))); });
     clear.hidden = !chosen.length;
-    feeds.forEach(function (show) { show(false); });
+    feeds.forEach(function (show) { show(); });
   }
   buttons.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -76,14 +76,12 @@
   });
   clear.addEventListener('click', function () { setChosen([]); buttons[0].focus(); });
 
-  // 一覧ごとに、絞り込み・分野の優先表示・「残りを表示」を付ける。
-  document.querySelectorAll('.feed[data-limit]').forEach(function (feed) {
+  // 一覧ごとに、絞り込み・並べ替え・分野の優先表示を付ける。全件が枠の中にあり、スクロールで見る。
+  document.querySelectorAll('.feed').forEach(function (feed) {
     var tabs = feed.querySelector('.tabs');
     if (!tabs) return;
-    var limit = Number(feed.dataset.limit);
     var list = feed.querySelector('.latest');
     var rows = Array.from(list.children); // 注目度の順
-    var more = feed.querySelector('.more button');
     var tag = '', ranked = rows.slice(), sort = feed.querySelector('.sort');
     function heading(text) {
       var li = document.createElement('li');
@@ -91,28 +89,25 @@
       li.textContent = text;
       return li;
     }
-    function show(all) {
+    function show() {
       var hits = rows.filter(function (r) { return !tag || r.dataset.tag === tag; });
       var first = hits.filter(function (r) { return r.dataset.themes.split(',').some(function (t) { return chosen.includes(t); }); });
       var rest = hits.filter(function (r) { return !first.includes(r); });
       var order = first.concat(rest);
-      rows.forEach(function (r) { r.hidden = true; });
-      order.forEach(function (r, i) { r.hidden = !all && i >= limit; });
+      rows.forEach(function (r) { r.hidden = !hits.includes(r); });
       list.replaceChildren.apply(list, order.concat(rows.filter(function (r) { return !hits.includes(r); })));
       if (chosen.length) {
         list.prepend(heading(first.length ? '選んだ分野 ' + first.length + '本' : '選んだ分野の記事はありません'));
-        if (rest.length && !rest[0].hidden) rest[0].before(heading('そのほか ' + rest.length + '本'));
+        if (rest.length) rest[0].before(heading('そのほか ' + rest.length + '本'));
       }
-      more.hidden = all || order.length <= limit;
-      more.textContent = '残り' + (order.length - limit) + '本を表示';
-      return order;
+      list.scrollTop = 0;
     }
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
       tag = b.dataset.tag;
       tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      show(false);
+      show();
     });
     if (sort) {
       sort.hidden = false;
@@ -122,11 +117,9 @@
         var day = function (r) { return r.querySelector('time').dateTime; };
         rows = b.dataset.sort ? ranked.slice().sort(function (x, y) { return day(y).localeCompare(day(x)); }) : ranked;
         sort.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        show(false);
+        show();
       });
     }
-    // 押したボタンは消えるので、続きの1本目へ移る。
-    more.addEventListener('click', function () { show(true)[limit].querySelector('a').focus(); });
     tabs.hidden = false;
     feeds.push(show);
   });

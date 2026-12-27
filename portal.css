@@ -92,6 +92,10 @@
 .latest small{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-size:13px;color:var(--sub);margin-top:2px}
 .latest .why{background:var(--soft);color:#075c47;padding:0 7px;font-weight:700}.latest .why+.why{margin-left:-6px}
 .week .latest li>a{font-weight:400}
+.feed .latest{max-height:960px;overflow-y:auto;border:1px solid var(--line);scrollbar-color:#8fa89e var(--soft);background:linear-gradient(#fff,#fff) bottom/100% 30px no-repeat local,linear-gradient(transparent,rgba(5,35,28,.13)) bottom/100% 14px no-repeat scroll,#fff}
+.feed .latest li{padding:8px 14px}.feed .latest li:last-child{border:0}.feed .latest li.group{position:sticky;top:0;padding-block:5px}.feed .latest p{line-height:1.5}
+@media(max-width:860px){.feed .latest{max-height:min(960px,75vh)}}
+@media print{.feed .latest{max-height:none}}
 .how{margin-top:16px;font-size:14px}.how summary{cursor:pointer;color:var(--g);font-weight:700;padding-block:4px}.how ul{margin:8px 0}
 .mags{padding-block:32px}.mags .three{padding-block:0 12px}
 .mags article{border-top:2px solid var(--g);padding-top:12px}.mags h3{font-size:17px;font-weight:700}.mags article p{font-size:15px}.meta{color:var(--sub)}
