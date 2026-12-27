@@ -47,9 +47,9 @@
 <p class="back"><a href="../companies/">企業ディレクトリー</a></p>
 <h1>業界マップ</h1>
 <p class="trial">試作版・掲載情報は確認中</p>
-<p>企業どうしの出資・提携・受発注を、週刊ニュースレターの見出しと各社の発表から読み解きます。画面例として3つの図を作りました。</p>
+<p>企業どうしの出資・提携・受発注を、週刊ニュースレターの見出しと各社の発表から読み解きます。画面例として4つの図を作りました。</p>
 <div class="tabs which" role="group" aria-label="図を選ぶ" hidden>
-	<button type="button" data-map="lh2" aria-pressed="false">液化水素サプライチェーン</button><button type="button" data-map="fc-truck" aria-pressed="false">大型車の燃料電池連合</button><button type="button" data-map="china" aria-pressed="false">中国の水素企業グループ</button></div>
+	<button type="button" data-map="lh2" aria-pressed="false">液化水素サプライチェーン</button><button type="button" data-map="fc-truck" aria-pressed="false">大型車の燃料電池連合</button><button type="button" data-map="china" aria-pressed="false">中国の水素企業グループ</button><button type="button" data-map="electrolysis" aria-pressed="false">水電解メーカーのつながり</button></div>
 <section class="map" data-map="lh2" data-hub="jse" aria-labelledby="map-lh2">
 	<h2 id="map-lh2">液化水素サプライチェーン</h2>
 	<p>海外でつくった水素を液体にして船で運ぶ計画です。中心の日本水素エネルギーに、重工、ガス、海運、建設、金融の会社が集まっています。</p>
@@ -929,12 +929,322 @@
 					</ul>
 	</details>
 	<aside class="strip" aria-label="関連する資料"><p>「燃料電池・部材」をさらに詳しく調べる</p><ul class="cards"><li><a href="https://digital-research.co.jp/3184/"><small>調査レポート</small><b>2024年度版 世界の燃料電池（Ⅱ）企業編</b><span>目次・価格を見る</span></a></li><li class="duo"><small>週刊ニュースレター</small><b>中国水素・燃料電池週報</b><p><a href="https://digital-research.co.jp/?dr_public_weekly_sample=1" target="_blank" rel="noopener">見本PDFを読む</a> <a href="https://digital-research.co.jp/1724/">購読案内・料金</a></p></li><li><a href="https://digital-research.co.jp/contact/"><small>受託調査</small><b>個別テーマの調査を承ります</b><span>調査について相談する</span></a></li></ul></aside></section>
+<section class="map" data-map="electrolysis" data-hub="nucera" aria-labelledby="map-electrolysis">
+	<h2 id="map-electrolysis">水電解メーカーのつながり</h2>
+	<p>水を電気で分けて水素をつくる装置のメーカーと、株主、大口の発注元のつながりです。thyssenkrupp nuceraとITM Powerに、石油・電力会社の100MW級の注文が集まっています。</p>
+	<div class="kinds" role="group" aria-label="表示する関係" hidden>
+		<span>表示する関係</span>
+		<button type="button" data-kind="資本" aria-pressed="true"><i></i><b>資本</b><small>出資・子会社・合弁会社</small></button><button type="button" data-kind="連携" aria-pressed="true"><i></i><b>連携</b><small>共同プロジェクト・共同開発・覚書</small></button><button type="button" data-kind="受発注" aria-pressed="true"><i></i><b>受発注</b><small>設備や部品の供給、工事の受注</small></button>		<button type="button" class="wide" aria-pressed="false">大きく表示</button>
+	</div>
+	<div class="board" hidden><div class="graph"></div><div class="info" aria-live="polite"></div></div>
+	<p class="note" hidden>緑の円は企業ページがある会社、白い輪は企業ページがまだ無い会社、四角は共同の取り組みです。矢印は、出資する側から受ける側へ、発注する側から受注する側へ向いています。破線は手続き中の関係です。</p>
+	<details open>
+		<summary>関係の一覧（28件）</summary>
+		<ul class="members" hidden>
+						<li data-node="nucera" data-short="thyssenkrupp nucera"><b>thyssenkrupp nucera</b><span>アルカリ水電解装置（ドイツ）</span><a href="../companies/DRC00125.html">企業ページを見る</a></li>
+						<li data-node="tkag" data-short="thyssenkrupp"><b>thyssenkrupp</b><span>鉄鋼・機械（ドイツ）</span><a href="../companies/DRC00261.html">企業ページを見る</a></li>
+						<li data-node="denora" data-short="De Nora"><b>De Nora</b><span>電極・水電解装置（イタリア）</span><a href="../companies/DRC00210.html">企業ページを見る</a></li>
+						<li data-node="snam" data-short="Snam"><b>Snam</b><span>ガスパイプライン（イタリア）</span><a href="../companies/DRC00104.html">企業ページを見る</a></li>
+						<li data-node="asahi" data-short="旭化成"><b>旭化成</b><span>化学・アルカリ水電解装置（日本）</span><a href="../companies/DRC00159.html">企業ページを見る</a></li>
+						<li data-node="p2h2" data-short="Power to Hydrogen"><b>Power to Hydrogen</b><span>AEM水電解装置の開発（米国）</span></li>
+						<li data-node="shell" data-short="Shell"><b>Shell</b><span>石油・ガス（英国）</span><a href="../companies/DRC00052.html">企業ページを見る</a></li>
+						<li data-node="moeve" data-short="Moeve"><b>Moeve</b><span>石油・化学（スペイン、旧Cepsa）</span></li>
+						<li data-node="repsol" data-short="Repsol"><b>Repsol</b><span>石油・化学（スペイン）</span><a href="../companies/DRC00170.html">企業ページを見る</a></li>
+						<li data-node="sunfire" data-short="Sunfire"><b>Sunfire</b><span>加圧アルカリ・SOEC水電解装置（ドイツ）</span></li>
+						<li data-node="rwe" data-short="RWE"><b>RWE</b><span>電力（ドイツ）</span><a href="../companies/DRC00044.html">企業ページを見る</a></li>
+						<li data-node="itm" data-short="ITM Power"><b>ITM Power</b><span>PEM水電解装置（英国）</span><a href="../companies/DRC00026.html">企業ページを見る</a></li>
+						<li data-node="linde" data-short="Linde"><b>Linde</b><span>産業ガス・設備の設計と建設（英国）</span><a href="../companies/DRC00034.html">企業ページを見る</a></li>
+						<li data-node="uniper" data-short="Uniper"><b>Uniper</b><span>電力・ガス（ドイツ）</span><a href="../companies/DRC00059.html">企業ページを見る</a></li>
+						<li data-node="rhein" data-short="Rheinmetall"><b>Rheinmetall</b><span>防衛・自動車部品（ドイツ）</span><a href="../companies/DRC00335.html">企業ページを見る</a></li>
+						<li data-node="nel" data-short="Nel"><b>Nel</b><span>アルカリ・PEM水電解装置（ノルウェー）</span><a href="../companies/DRC00006.html">企業ページを見る</a></li>
+						<li data-node="samsung" data-short="SAMSUNG E&amp;A"><b>SAMSUNG E&amp;A</b><span>プラントの設計と建設（韓国）</span></li>
+						<li data-node="ceres" data-short="Ceres"><b>Ceres</b><span>SOECとSOFCの技術供与（英国）</span><a href="../companies/DRC00089.html">企業ページを見る</a></li>
+						<li data-node="weichai" data-short="濰柴動力"><b>濰柴動力</b><span>エンジン・燃料電池（中国）</span><a href="../companies/DRC00126.html">企業ページを見る</a></li>
+						<li data-node="denso" data-short="デンソー"><b>デンソー</b><span>自動車部品（日本）</span></li>
+						<li data-node="thermax" data-short="Thermax"><b>Thermax</b><span>ボイラー・環境設備（インド）</span></li>
+						<li data-node="omterra" data-short="Omterra"><b>Omterra</b><span>PEM水電解装置（ドイツ、旧Siemens Energy）</span><a href="../companies/DRC00134.html">企業ページを見る</a></li>
+						<li data-node="airliq" data-short="Air Liquide"><b>Air Liquide</b><span>産業ガス（フランス）</span><a href="../companies/DRC00007.html">企業ページを見る</a></li>
+						<li data-node="toyota" data-short="トヨタ自動車"><b>トヨタ自動車</b><span>自動車（日本）</span><a href="../companies/DRC00002.html">企業ページを見る</a></li>
+						<li data-node="chiyoda" data-short="千代田化工建設"><b>千代田化工建設</b><span>プラントの設計と建設（日本）</span><a href="../companies/DRC00175.html">企業ページを見る</a></li>
+						<li data-node="sungrow" data-short="陽光氫能"><b>陽光氫能</b><span>アルカリ・PEM水電解装置（中国、Sungrow Hydrogen）</span><a href="../companies/DRC00079.html">企業ページを見る</a></li>
+						<li data-node="nexth" data-short="Next Hydrogen"><b>Next Hydrogen</b><span>アルカリ水電解装置（カナダ）</span><a href="../companies/DRC00220.html">企業ページを見る</a></li>
+						<li data-node="atome" data-short="ATOME"><b>ATOME</b><span>グリーン肥料の事業開発（英国）</span><a href="../companies/DRC00218.html">企業ページを見る</a></li>
+					</ul>
+		<ul class="ties">
+						<li data-a="tkag" data-b="nucera" data-kind="資本" data-mark="50.2%">
+				<h3>thyssenkrupp → thyssenkrupp nucera</h3>
+				<p class="kind"><i></i>資本　50.2%</p>
+				<p>株式の50.19%を持つ親会社です。会社の株主一覧によります（2026年12月に閲覧。一覧にいつ時点の数字かは書かれていません）。</p>
+				<ul class="proof">
+										<li><small>2022/07/07　HYDROGEN WEEKLY No.82</small><a href="../article-2266-43.html">独Nuceraの上場を巡り、共同出資会社Thyssenkruppと伊De Noraが対立</a></li>
+															<li><small>発表・報道</small><a href="https://investors.thyssenkrupp-nucera.com/investors/share" target="_blank" rel="noopener">thyssenkrupp nucera「株主の構成」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="denora" data-b="nucera" data-kind="資本" data-mark="25.9%">
+				<h3>De Nora → thyssenkrupp nucera</h3>
+				<p class="kind"><i></i>資本　25.9%</p>
+				<p>株式の25.85%を持つ第2位の株主で、合弁会社のころからの出資者です。会社の株主一覧によります（2026年12月に閲覧）。</p>
+				<ul class="proof">
+										<li><small>2022/07/07　HYDROGEN WEEKLY No.82</small><a href="../article-2266-43.html">独Nuceraの上場を巡り、共同出資会社Thyssenkruppと伊De Noraが対立</a></li>
+															<li><small>発表・報道</small><a href="https://investors.thyssenkrupp-nucera.com/investors/share" target="_blank" rel="noopener">thyssenkrupp nucera「株主の構成」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="nucera" data-b="denora" data-kind="受発注" data-mark="300MW分">
+				<h3>thyssenkrupp nucera → De Nora</h3>
+				<p class="kind"><i></i>受発注　300MW分</p>
+				<p>アルカリ型電解槽に使う、コーティングしたセルを注文しています。2026年7月までに、スペインのMoeve向け300MW分がそろいました。</p>
+				<ul class="proof">
+										<li><small>2026/05/12　HYDROGEN WEEKLY No.267</small><a href="../article-4004-47.html">伊De Nora、独thyssenkrupp nuceraのアルカリ型電解槽にコーティング付きセル部材を供給</a></li>
+										<li><small>2026/07/15　HYDROGEN WEEKLY No.276</small><a href="../article-4066-32.html">伊 De Nora、グリーン水素プロジェクト「 Moeve」向け300MW分の AWE電解セルを受注</a></li>
+															<li><small>発表・報道</small><a href="https://hydrogen-central.com/industrie-de-nora-receives-final-orders-for-moeve-green-hydrogen-project/" target="_blank" rel="noopener">De Noraの発表（Hydrogen Central、2026年、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="snam" data-b="denora" data-kind="資本" data-mark="16.6%">
+				<h3>Snam → De Nora</h3>
+				<p class="kind"><i></i>資本　16.6%</p>
+				<p>2026年9月に約5%を売り、持ち分は約16.6%になりました。ミラノ近郊の電解槽工場の共同事業は同年12月に解消し、残りの10%をDe Noraへ売っています。</p>
+				<ul class="proof">
+										<li><small>2024/07/09　HYDROGEN WEEKLY No.179</small><a href="../article-3154-16.html">伊 De Nora と Snam、ミラノ近郊に 2GW グリーン水素製造施設を開発</a></li>
+															<li><small>発表・報道</small><a href="https://en.ilsole24ore.com/radiocor/nRC_22.09.2026_09.54_21510215" target="_blank" rel="noopener">Il Sole 24 Ore「Snamの株式売却」（2026年9月22日、イタリア語）</a></li>
+										<li><small>発表・報道</small><a href="https://www.borsaitaliana.it/borsa/notizie/teleborsa/finanza/de-nora-rileva-da-snam-il-10-della-gigafactory-per-75-milioni-di-euro-201_2026-12-16_TLB.html?lang=it" target="_blank" rel="noopener">Teleborsa「De Noraが工場の10%を取得」（2026年12月16日、イタリア語）</a></li>
+									</ul>
+			</li>
+						<li data-a="asahi" data-b="denora" data-kind="連携">
+				<h3>旭化成 ― De Nora</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>1〜7.5MWのコンテナ型アルカリ水電解装置を、共同で開発・販売する覚書を2024年9月に発表しました。</p>
+				<ul class="proof">
+										<li><small>2024/09/17　HYDROGEN WEEKLY No.188</small><a href="../article-3266-2.html">旭化成とDe Nora、コンテナ型アルカリ水電解システムの開発・販売で提携</a></li>
+															<li><small>発表・報道</small><a href="https://www.asahi-kasei.com/news/2024/e240911.html" target="_blank" rel="noopener">旭化成の発表（2024年9月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="asahi" data-b="p2h2" data-kind="資本" data-mark="出資">
+				<h3>旭化成 → Power to Hydrogen</h3>
+				<p class="kind"><i></i>資本　出資</p>
+				<p>2024年8月に出資しました。2026年10月には、AEM型の水電解装置の商業化に向けて協業を検討する覚書を結んでいます。</p>
+				<ul class="proof">
+										<li><small>2026/11/10　HYDROGEN WEEKLY No.292</small><a href="../article-4411-3.html">旭化成、米Power to HydrogenとAEM水電解システムの商業化で協業</a></li>
+															<li><small>発表・報道</small><a href="https://www.asahi-kasei.com/jp/news/2026/ze261104" target="_blank" rel="noopener">旭化成の発表（2026年11月4日）</a></li>
+									</ul>
+			</li>
+						<li data-a="shell" data-b="nucera" data-kind="受発注" data-mark="200MW">
+				<h3>Shell → thyssenkrupp nucera</h3>
+				<p class="kind"><i></i>受発注　200MW</p>
+				<p>オランダのロッテルダム港の「Holland Hydrogen 1」向けに200MW。2026年12月に、稼働を2027年へ延ばすと報じられました。</p>
+				<ul class="proof">
+										<li><small>2026/12/23　HYDROGEN WEEKLY No.298</small><a href="../article-4486-21.html">英Shell、200MW水電解設備「Holland Hydrogen 1」の稼働を2027年に延期</a></li>
+															<li><small>発表・報道</small><a href="https://www.thyssenkrupp-nucera.com/newsroom/news-press-releases/thyssenkrupp-to-install-200-mw-green-hydrogen-facility-for-shell-in-port-of-rotterdam" target="_blank" rel="noopener">thyssenkrupp nuceraの発表（2022年1月10日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="moeve" data-b="nucera" data-kind="受発注" data-mark="300MW">
+				<h3>Moeve → thyssenkrupp nucera</h3>
+				<p class="kind"><i></i>受発注　300MW</p>
+				<p>スペイン南部のオヌバの計画に300MW。設計、調達、製作、供給までの契約です。</p>
+				<ul class="proof">
+										<li><small>2026/03/24　HYDROGEN WEEKLY No.261</small><a href="../article-3955-20.html">独thyssenkrupp nucera、スペインMoeveから300MWアルカリ型電解槽を受注</a></li>
+										<li><small>2024/05/21　HYDROGEN WEEKLY No.172</small><a href="../article-3107-42.html">独thyssenkrupp nucera、西Cepsaの300MW電解槽優先サプライヤーに選定</a></li>
+															<li><small>発表・報道</small><a href="https://www.thyssenkrupp-nucera.com/newsroom/news-press-releases/thyssenkrupp-nucera-supplies-electrolyzers-for-moeve-to-build-southern-europes-largest-green-hydrogen-project" target="_blank" rel="noopener">thyssenkrupp nuceraの発表（2026年3月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="repsol" data-b="nucera" data-kind="受発注" data-mark="150MW">
+				<h3>Repsol → thyssenkrupp nucera</h3>
+				<p class="kind"><i></i>受発注　150MW</p>
+				<p>スペインのタラゴナの計画に150MW。Enagás Renovableとの共同事業で、2026年12月に契約が発表されました。</p>
+				<ul class="proof">
+										<li><small>2026/12/23　HYDROGEN WEEKLY No.298</small><a href="../article-4486-20.html">独thyssenkrupp nucera、スペインRepsol向け150MWの電解槽を受注</a></li>
+															<li><small>発表・報道</small><a href="https://www.thyssenkrupp-nucera.com/newsroom/news-press-releases/thyssenkrupp-nucera-to-supply-150-mw-of-scalumr-modules-for-tarragona-electrolyzer-co-owned-by-repsol-and-enagas-renovable" target="_blank" rel="noopener">thyssenkrupp nuceraの発表（2026年12月11日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="repsol" data-b="sunfire" data-kind="受発注" data-mark="200MW">
+				<h3>Repsol → Sunfire</h3>
+				<p class="kind"><i></i>受発注　200MW</p>
+				<p>スペインのカルタヘナと、ビルバオ近郊のペトロノール製油所に100MWずつ。加圧アルカリ型です。</p>
+				<ul class="proof">
+										<li><small>2026/02/03　HYDROGEN WEEKLY No.254</small><a href="../article-3870-30.html">独Sunfire、スペインRepsolからふたつの製油所向けに100MW加圧アルカリ型電解槽を2基受注</a></li>
+															<li><small>発表・報道</small><a href="https://sunfire.de/en/news/sunfire-secures-200-mw-electrolyzer-orders-in-spain/" target="_blank" rel="noopener">Sunfireの発表（2026年1月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="rwe" data-b="sunfire" data-kind="受発注" data-mark="100MW">
+				<h3>RWE → Sunfire</h3>
+				<p class="kind"><i></i>受発注　100MW</p>
+				<p>ドイツのリンゲンの3期目に、アルカリ型100MW。2027年に試運転の計画で、2026年8月に出荷が始まりました。</p>
+				<ul class="proof">
+										<li><small>2024/09/17　HYDROGEN WEEKLY No.188</small><a href="../article-3266-52.html">独RWE、SunfireとBilfingerとともに「GET H2 Nukleus」プロジェクトを拡張</a></li>
+										<li><small>2026/08/25　HYDROGEN WEEKLY No.281</small><a href="../article-4100-29.html">独 Sunfire、RWE「GET H2 Nukleus」プロジェクト向け 100 MW アルカリ電解槽の出荷開始</a></li>
+															<li><small>発表・報道</small><a href="https://www.rwe.com/en/press/rwe-generation/2024-09-11-rwe-commissions-sunfire-and-bilfinger-to-build-third-electrolyserplant-for-geth2-nukleus" target="_blank" rel="noopener">RWEの発表（2024年9月11日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="rwe" data-b="itm" data-kind="受発注" data-mark="200MW">
+				<h3>RWE → ITM Power</h3>
+				<p class="kind"><i></i>受発注　200MW</p>
+				<p>ドイツのリンゲンの1・2期目に、PEM型100MWを2基。Linde Engineeringと一緒に納めます。2026年8月に、試運転でつくった水素を送り始めました。</p>
+				<ul class="proof">
+										<li><small>2026/08/19　HYDROGEN WEEKLY No.280</small><a href="../article-4095-36.html">英ITM Power、RWEのリンゲンプラントで200MW PEM電解槽から水素供給を開始</a></li>
+															<li><small>発表・報道</small><a href="https://itm-power.com/news/first-hydrogen-from-lingen-reaches-customer" target="_blank" rel="noopener">ITM Powerの発表（2026年8月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="shell" data-b="itm" data-kind="受発注" data-mark="100MW">
+				<h3>Shell → ITM Power</h3>
+				<p class="kind"><i></i>受発注　100MW</p>
+				<p>ドイツのヴェッセリング製油所の「REFHYNE II」に100MW。設計と建設はLinde Engineeringが受け持ち、2027年に運転を始める計画です。</p>
+				<ul class="proof">
+										<li><small>2024/08/20　HYDROGEN WEEKLY No.184</small><a href="../article-3239-104.html">英ITM Power、Shell水素プロジェクト「REFHYNE II」向けに100MW電解槽供給</a></li>
+										<li><small>2023/12/21　HYDROGEN WEEKLY No.153</small><a href="../article-2948-51.html">英 ITM Power、独 Shell と 100MW 電気解スタックの先行供給契約締結</a></li>
+															<li><small>発表・報道</small><a href="https://itm-power.com/news/100mw-refhyne-ii-contract-signed" target="_blank" rel="noopener">ITM Powerの発表（2024年、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="linde" data-b="itm" data-kind="資本" data-mark="14.5%">
+				<h3>Linde → ITM Power</h3>
+				<p class="kind"><i></i>資本　14.5%</p>
+				<p>筆頭の株主です。2026年7月15日時点の会社の一覧では14.46%です。大型の案件では、傘下のLinde Engineeringが設計と建設を受け持ちます。</p>
+				<ul class="proof">
+										<li><small>2023/08/10　HYDROGEN WEEKLY No.135</small><a href="../article-2791-45.html">英 Linde（産業用ガス）、ITM Power への出資率を高める</a></li>
+										<li><small>2023/02/09　HYDROGEN WEEKLY No.110</small><a href="../article-2519-50.html">英 ITM Power、独 Linde Engineering から 100MW の電解槽 2 基受注</a></li>
+															<li><small>発表・報道</small><a href="https://itm-power.com/investors/shareholders" target="_blank" rel="noopener">ITM Power「主な株主」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="uniper" data-b="itm" data-kind="受発注" data-mark="基本設計">
+				<h3>Uniper → ITM Power</h3>
+				<p class="kind"><i></i>受発注　基本設計</p>
+				<p>英国のキリングホルムの計画（120MW）で納入先に選び、基本設計の契約を結びました。装置そのものの契約は、Uniperが投資を決めた後です。</p>
+				<ul class="proof">
+										<li><small>2025/05/20　HYDROGEN WEEKLY No.220</small><a href="../article-3658-29.html">独Uniper、ITM PowerをキリングホルムHumber H2ubプロジェクトの電解槽納入業者に選定</a></li>
+										<li><small>2025/07/02　HYDROGEN WEEKLY No.226</small><a href="../article-3698-29.html">英ITM Power、独Uniperの「Humber H2ub」向けに120MW電解装置FEED契約を締結</a></li>
+															<li><small>発表・報道</small><a href="https://itm-power.com/news/selected-by-uniper-for-120mw-green-hydrogen-project" target="_blank" rel="noopener">ITM Powerの発表（2025年5月8日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="rhein" data-b="itm" data-kind="連携">
+				<h3>Rheinmetall ― ITM Power</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>軍向けの合成燃料を各地で分散してつくる構想「Giga PtX」で組みました。</p>
+				<ul class="proof">
+										<li><small>2026/04/21　HYDROGEN WEEKLY No.265</small><a href="../article-3990-32.html">英ITM Powerと独Rheinmetall、欧州全域に分散型e-fuel製造網構築プロジェクトで提携</a></li>
+															<li><small>発表・報道</small><a href="https://itm-power.com/news/strategic-collaboration-with-rheinmetall-for-the-giga-ptx-project" target="_blank" rel="noopener">ITM Powerの発表（2026年4月17日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="rhein" data-b="sunfire" data-kind="連携">
+				<h3>Rheinmetall ― Sunfire</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>合成燃料の構想「Giga PtX」で、水素をつくる装置を受け持つ会社として加わりました。</p>
+				<ul class="proof">
+										<li><small>2025/11/11　HYDROGEN WEEKLY No.244</small><a href="../article-3810-39.html">独 Rheinmetall、e-fuelsプロジェクト「Giga PtX」で独Sunfire製電解槽を採用</a></li>
+															<li><small>発表・報道</small><a href="https://sunfire.de/en/news/german-industrial-giants-and-tech-companies-announce-rheinmetall-partnership-for-giga-ptx/" target="_blank" rel="noopener">Sunfireの発表（2025年11月3日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="rhein" data-b="nel" data-kind="連携">
+				<h3>Rheinmetall ― Nel</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>合成燃料の構想「Giga PtX」での協力を探る覚書です。まずノルウェーを対象にします。</p>
+				<ul class="proof">
+										<li><small>2026/10/20　HYDROGEN WEEKLY No.289</small><a href="../article-4383-36.html">ノルウェーNelと独Rheinmetall、分散型合成燃料製造事業「Giga PtX」で提携</a></li>
+															<li><small>発表・報道</small><a href="https://nelhydrogen.com/press-release/nel-asa-partners-with-rheinmetall-on-its-giga-ptx-project-for-decentralized-synthetic-fuel-production/" target="_blank" rel="noopener">Nelの発表（2026年10月13日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="samsung" data-b="nel" data-kind="資本" data-mark="9.1%">
+				<h3>SAMSUNG E&amp;A → Nel</h3>
+				<p class="kind"><i></i>資本　9.1%</p>
+				<p>2025年3月に出資し、2026年10月2日時点の株主一覧で9.09%です。Nelの電解槽を使う水素製造プラントも売り込んでいます。</p>
+				<ul class="proof">
+										<li><small>2025/03/26　HYDROGEN WEEKLY No.213</small><a href="../article-3503-40.html">韓国SAMSUNG E&amp;A、ノルウェーNelに資本参加（9.1％）。EPC契約を締結</a></li>
+										<li><small>2025/11/18　HYDROGEN WEEKLY No.245</small><a href="../article-3816-30.html">韓国SAMSUNG E&amp;A、ノルウェーNelと共同開発した100MW PEM電解プラントを発表</a></li>
+															<li><small>発表・報道</small><a href="https://nelhydrogen.com/investor-relations" target="_blank" rel="noopener">Nel「株主の一覧」（英語）</a></li>
+										<li><small>発表・報道</small><a href="https://nelhydrogen.com/press-release/nel-asa-signs-collaboration-agreement-and-conducts-private-placement-with-samsung-ea/" target="_blank" rel="noopener">Nelの発表（2025年3月11日、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="shell" data-b="ceres" data-kind="連携">
+				<h3>Shell ― Ceres</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>インドのベンガルールにあるShellの研究所で、1MW級のSOECを実証しています。2025年に水素をつくり始めました。</p>
+				<ul class="proof">
+										<li><small>2024/06/11　HYDROGEN WEEKLY No.175</small><a href="../article-3127-62.html">英 Ceres、Shell とグリーン水素に関する契約を締結</a></li>
+										<li><small>2025/05/27　HYDROGEN WEEKLY No.221</small><a href="../article-3665-45.html">英CeresPower、インドでMW規模のSOEC電解実証システムで水素生産を開始</a></li>
+															<li><small>発表・報道</small><a href="https://ceres.tech/who-we-are/our-partners/" target="_blank" rel="noopener">Ceres「提携先」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="weichai" data-b="ceres" data-kind="資本" data-mark="19.5%">
+				<h3>濰柴動力 → Ceres</h3>
+				<p class="kind"><i></i>資本　19.5%</p>
+				<p>筆頭の株主で、2025年の年次報告では19.49%です。2025年11月には、燃料電池（SOFC）の製造ライセンス契約も結びました。</p>
+				<ul class="proof">
+										<li><small>2025/11/10　FUEL CELL WEEKLY No.797</small><a href="../article-3807-27.html">英Ceres Power、中国Weichai Power（濰柴動力）とSOFC製造ライセンス契約を締結</a></li>
+															<li><small>発表・報道</small><a href="https://ceres.tech/media/h0ef5s52/213800n7aahsxquoa733-2025-12-31-t01_preview.xhtml" target="_blank" rel="noopener">Ceres「2025年 年次報告」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="ceres" data-b="denso" data-kind="連携">
+				<h3>Ceres ― デンソー</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>SOECのセルスタックをつくるライセンスを、2024年にデンソーへ供与しました。</p>
+				<ul class="proof">
+										<li><small>2024/08/20　HYDROGEN WEEKLY No.184</small><a href="../article-3239-3.html">デンソー、英Ceres PowerとSOECのセルスタック製造ライセンス契約を締結</a></li>
+															<li><small>発表・報道</small><a href="https://ceres.tech/who-we-are/our-partners/" target="_blank" rel="noopener">Ceres「提携先」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="ceres" data-b="thermax" data-kind="連携">
+				<h3>Ceres ― Thermax</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>SOECの技術をThermaxへ供与し、インドで加圧型の装置を開発しています。2025年6月に試験施設が開きました。</p>
+				<ul class="proof">
+										<li><small>2024/09/17　HYDROGEN WEEKLY No.188</small><a href="../article-3266-64.html">印THERMAX、英CeresPowerと提携、インドでSOECスタック・モジュール製造を計画</a></li>
+										<li><small>2024/09/24　HYDROGEN WEEKLY No.189</small><a href="../article-3285-17.html">印Thermaxと英Ceres、インドにおけるグリーン水素製造推進で提携</a></li>
+															<li><small>発表・報道</small><a href="https://ceres.tech/who-we-are/our-partners/" target="_blank" rel="noopener">Ceres「提携先」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="airliq" data-b="omterra" data-kind="連携" data-mark="合弁">
+				<h3>Air Liquide ― Omterra</h3>
+				<p class="kind"><i></i>連携　合弁</p>
+				<p>ベルリンの合弁工場で、2023年から電解槽のスタックを量産し、両社へ供給しています。2022年の設立発表での比率は、旧Siemens Energyが74.9%、Air Liquideが25.1%です。今の比率は確かめられていません。</p>
+				<ul class="proof">
+										<li><small>2022/07/07　HYDROGEN WEEKLY No.82</small><a href="../article-2266-45.html">仏Air Liquide と独Siemens Energy、ドイツに電解槽生産合弁会社を設立へ</a></li>
+															<li><small>発表・報道</small><a href="https://www.siemens-energy.com/global/en/home/products-services/product-offerings/hydrogen-solutions.html" target="_blank" rel="noopener">Omterra「水素の製品」（英語）</a></li>
+										<li><small>発表・報道</small><a href="https://www.businesswire.com/news/home/20220622005789/en/Air-Liquide-and-Siemens-Energy-Form-a-Joint-Venture-for-the-European-Production-of-Large-scale-Renewable-Hydrogen-Electrolyzers" target="_blank" rel="noopener">両社の発表（Business Wire、2022年6月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="airliq" data-b="omterra" data-kind="受発注" data-mark="200MW">
+				<h3>Air Liquide → Omterra</h3>
+				<p class="kind"><i></i>受発注　200MW</p>
+				<p>フランスのノルマンディーの計画「Normand’Hy」にPEM型200MW。2025年に最初の装置が届きました。</p>
+				<ul class="proof">
+										<li><small>2023/09/28　HYDROGEN WEEKLY No.141</small><a href="../article-2834-33.html">独 Siemens､仏 Air Liquide「Normand’Hy」プロジェクトに電解槽 12 基（計 200MW）供給</a></li>
+										<li><small>2025/10/07　HYDROGEN WEEKLY No.239</small><a href="../article-3780-18.html">独 Siemens Energy、仏 Air Liquideの200MW水素プラントにPEM電解槽を納入</a></li>
+															<li><small>発表・報道</small><a href="https://www.siemens-energy.com/global/en/home/products-services/product-offerings/hydrogen-solutions.html" target="_blank" rel="noopener">Omterra「水素の製品」（英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="toyota" data-b="chiyoda" data-kind="連携">
+				<h3>トヨタ自動車 ― 千代田化工建設</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>5MW級を基本の単位とする大規模な水電解装置を共同で開発しています。トヨタが電解スタック、千代田化工建設がプラントの設計と建設を受け持ちます。</p>
+				<ul class="proof">
+										<li><small>2024/02/08　HYDROGEN WEEKLY No.158</small><a href="../article-2982-3.html">千代田化工とトヨタ、 大規模水電解システムを共同開発</a></li>
+										<li><small>2026/05/25　FUEL CELL WEEKLY No.822</small><a href="../article-4012-4.html">AGCのフッ素系電解質ポリマー溶液、トヨタ・千代田が共同開発の水電解装置電極材料に採用</a></li>
+															<li><small>発表・報道</small><a href="https://global.toyota/jp/newsroom/corporate/40388570.html" target="_blank" rel="noopener">トヨタの発表（2024年2月5日）</a></li>
+									</ul>
+			</li>
+						<li data-a="sungrow" data-b="nexth" data-kind="連携">
+				<h3>陽光氫能 ― Next Hydrogen</h3>
+				<p class="kind"><i></i>連携</p>
+				<p>Next Hydrogenの電解槽を、陽光氫能の中国の工場でつくる協力契約です（2025年3月）。生産が始まったかどうかは確かめられていません。</p>
+				<ul class="proof">
+										<li><small>2025/04/15　HYDROGEN WEEKLY No.216</small><a href="../article-3523-16.html">カナダNext Hydrogen、中国Sungrow Hydrogenと電解槽の中国生産で提携</a></li>
+															<li><small>発表・報道</small><a href="https://hydrogen-central.com/next-hydrogen-announces-strategic-partnership-with-sungrow-hydrogen/" target="_blank" rel="noopener">Next Hydrogenの発表（Hydrogen Central、2025年3月、英語）</a></li>
+									</ul>
+			</li>
+						<li data-a="atome" data-b="sungrow" data-kind="受発注" data-mark="選定">
+				<h3>ATOME → 陽光氫能</h3>
+				<p class="kind"><i></i>受発注　選定</p>
+				<p>パラグアイのビジェタの肥料工場で使う電解槽の納入先に選びました（2026年6月の見出し）。</p>
+				<ul class="proof">
+										<li><small>2026/06/03　HYDROGEN WEEKLY No.270</small><a href="../article-4020-13.html">英ATOME、ビジェタの肥料プラント向け電解槽サプライヤーとして陽光氫能を選定</a></li>
+														</ul>
+			</li>
+					</ul>
+	</details>
+	<aside class="strip" aria-label="関連する資料"><p>「水電解・水素製造」をさらに詳しく調べる</p><ul class="cards"><li><a href="https://digital-research.co.jp/4044/"><small>調査レポート</small><b>2026年版 世界のPEM型水電解槽開発の現状と参入メーカー動向</b><span>目次・価格を見る</span></a></li><li class="duo"><small>週刊ニュースレター</small><b>HYDROGEN WEEKLY</b><p><a href="https://digital-research.co.jp/?dr_public_weekly_sample=1" target="_blank" rel="noopener">見本PDFを読む</a> <a href="https://digital-research.co.jp/1722/">購読案内・料金</a></p></li><li><a href="https://digital-research.co.jp/contact/"><small>受託調査</small><b>個別テーマの調査を承ります</b><span>調査について相談する</span></a></li></ul></aside></section>
 <p class="note">Weeklyの見出しと、各社の発表・報道をもとに2026/12/27にまとめました。関係は発表の時点のもので、すべてのつながりを載せたものではありません。</p>
 </div>
 </main>
 <footer class="foot"><div class="in">
 	<a href="https://digital-research.co.jp/company/">会社案内</a><a href="https://digital-research.co.jp/contact/">お問合せ</a><a href="https://digital-research.co.jp/usces-cart/">カート</a><a href="https://digital-research.co.jp/privacypolicy/">プライバシーポリシー</a><a href="https://digital-research.co.jp/tokusho/">特定商取引法に関する記述</a><a href="https://digital-research.co.jp/new_posts/">お知らせ・新刊情報</a><a href="https://digital-research.co.jp/figures/">Figures</a>	<p>有限会社 デジタルリサーチ</p>
 </div></footer>
-<script src="../portal.js?v=afb5f892"></script>
+<script src="../portal.js?v=c18e6c70"></script>
 </body>
 </html>

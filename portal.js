@@ -487,6 +487,28 @@
         inside(n);
       });
     };
+    // 出資比率などの札は、線の中ほどから、円・名前・矢印の先・ほかの札に重ならない所へずらす。
+    var tag = function () {
+      var done = [];
+      links.forEach(function (l) {
+        if (!l.text) return;
+        var half = Array.from(l.mark).reduce(function (w, c) { return w + (c > '\u00ff' ? 6 : 3.5); }, 3) * zoom, tall = 8 * zoom, best = null;
+        var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1;
+        [0, 1, -1].forEach(function (side) {
+          [.5, .42, .58, .34, .66, .26, .74].forEach(function (t) {
+            var out = side * (Math.abs(dy / d) * half + Math.abs(dx / d) * tall + 3), x = l.a.x + dx * t - dy / d * out, y = l.a.y + dy * t + dx / d * out;
+            var bad = Math.abs(side) * .5 + Math.abs(t - .5) + (x < half || x > W - half || y < tall || y > H - tall ? 9 : 0) + (l.end && Math.abs(x - l.end[0]) < half + 4 && Math.abs(y - l.end[1]) < tall + 3 ? 1 : 0);
+            nodes.forEach(function (n) {
+              if (Math.abs(x - n.x) < half + n.r && Math.abs(y - n.y) < tall + n.r || Math.abs(x - n.x) < half + n.w - 5 && y + tall > n.y + n.r && y - tall < n.y + n.r + 6 + 14 * zoom) bad += n === l.a || n === l.b ? 3 : 2;
+            });
+            done.forEach(function (o) { if (joined(l, o.l) && Math.abs(x - o.x) < half + o.half && Math.abs(y - o.y) < tall * 2) bad += 3; });
+            if (!best || bad < best.bad) best = { bad: bad, x: x, y: y, l: l, half: half };
+          });
+        });
+        done.push(best);
+        l.text.setAttribute('x', best.x); l.text.setAttribute('y', best.y + 4);
+      });
+    };
     var place = function () {
       links.forEach(function (l) {
         var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d, sx = -uy * l.shift, sy = ux * l.shift;
@@ -496,9 +518,10 @@
         var x2 = l.b.x - ux * gap + sx, y2 = l.b.y - uy * gap + sy;
         l.line.setAttribute('x1', l.a.x + sx); l.line.setAttribute('y1', l.a.y + sy);
         l.line.setAttribute('x2', l.tip ? x2 - ux * 6 : l.b.x + sx); l.line.setAttribute('y2', l.tip ? y2 - uy * 6 : l.b.y + sy);
+        l.end = l.tip ? [x2 - ux * 5, y2 - uy * 5] : null;
         if (l.tip) l.tip.setAttribute('points', [[x2, y2], [x2 - ux * 10 - uy * 5, y2 - uy * 10 + ux * 5], [x2 - ux * 10 + uy * 5, y2 - uy * 10 - ux * 5]].join(' '));
-        if (l.text) { l.text.setAttribute('x', (l.a.x + l.b.x) / 2); l.text.setAttribute('y', (l.a.y + l.b.y) / 2 + 4); }
       });
+      tag();
       nodes.forEach(function (n) { n.g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ' ' + n.y.toFixed(1) + ')'); });
     };
     // 触れている企業（無ければ選んだ企業）と、つながる相手だけを明るくする。
@@ -587,7 +610,7 @@
         var l = links[i];
         if (l.a !== n && l.b !== n) { if (over(l, n)) sum += 9; continue; }
         var long = Math.hypot(l.a.x - l.b.x, l.a.y - l.b.y) / far;
-        sum += long * .5 + Math.max(0, long - 1.6) * 1.5;
+        sum += long * .5 + Math.max(0, long - 1.6) * 1.5 + (l.mark && long * far < 80 * zoom ? 1.5 : 0); // 札を置く長さを残す
         for (j = 0; j < nodes.length; j++) if (over(l, nodes[j])) sum += 9;
         for (j = 0; j < links.length; j++) if (links[j] !== l) sum += joined(l, links[j]) ? (close(l, links[j]) ? 3 : 0) : cross(l, links[j]) ? 3 : 0;
       }
@@ -631,7 +654,7 @@
         for (var t = 0; t < 260; t++) step(Math.max(.05, 1 - t / 250));
         tries.push({ bad: tangle(), at: spots() });
       }
-      tries.sort(function (p, q) { return p.bad - q.bad; }).slice(0, 3).forEach(function (one) {
+      tries.sort(function (p, q) { return p.bad - q.bad; }).slice(0, 6).forEach(function (one) {
         put(one.at); tidy();
         var bad = tangle();
         if (!best || bad < best.bad) best = { bad: bad, at: spots() };
