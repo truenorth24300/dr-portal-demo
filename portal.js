@@ -436,7 +436,7 @@
     return parent.appendChild(e);
   };
   var build = function (box) {
-    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, W, H, svg, zoom = 1;
+    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, calm = false, W, H, svg, zoom = 1;
     var nodes = Array.from(box.querySelectorAll('.members li')).map(function (li) {
       return { key: li.dataset.node, li: li, name: li.dataset.short, hub: li.dataset.node === box.dataset.hub, group: 'group' in li.dataset, page: !!li.querySelector('a'), deg: 0, vx: 0, vy: 0 };
     });
@@ -458,14 +458,16 @@
     };
     var step = function (heat) {
       var wide = Math.sqrt(W / H), far = Math.sqrt(W * H / nodes.length) * .8;
-      nodes.forEach(function (n, i) {
+      // 並びが決まった後は、つまんだ円をよけるだけにして、ほかは元の場所へ戻す。
+      if (calm) nodes.forEach(function (n) { n.vx += (n.hx - n.x) * .3 * heat; n.vy += (n.hy - n.y) * .3 * heat; });
+      else nodes.forEach(function (n, i) {
         n.vx += (W / 2 - n.x) * (n.hub ? .06 : .016) / wide * heat; n.vy += (H / 2 - n.y) * (n.hub ? .06 : .016) * wide * heat;
         for (var j = i + 1; j < nodes.length; j++) {
           var m = nodes[j], dx = m.x - n.x, dy = m.y - n.y, d2 = Math.max(100, dx * dx / wide + dy * dy * wide), f = far * far * .05 / d2 * heat;
           n.vx -= dx * f; n.vy -= dy * f; m.vx += dx * f; m.vy += dy * f;
         }
       });
-      links.forEach(function (l) {
+      if (!calm) links.forEach(function (l) {
         var dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - far) / d * .09 * heat;
         l.a.vx += dx * f; l.a.vy += dy * f; l.b.vx -= dx * f; l.b.vy -= dy * f;
       });
@@ -552,37 +554,92 @@
         if (heat > .04) moving = requestAnimationFrame(next);
       })();
     };
-    // 線の交わりと、線が他の円や名前に重なる数。少ない並びほど読みやすい。
+    var joined = function (l, m) { return l.a === m.a || l.a === m.b || l.b === m.a || l.b === m.b; };
+    var side = function (p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); };
+    var cross = function (l, m) { return side(l.a, l.b, m.a) * side(l.a, l.b, m.b) < 0 && side(m.a, m.b, l.a) * side(m.a, m.b, l.b) < 0; };
+    // 線が、つながりの無い企業の円や名前の上を通るか。通ると、その企業との関係に見えてしまう。
+    var over = function (l, n) {
+      if (n === l.a || n === l.b) return false;
+      var from = 0, to = 1, cut = function (p, d, low, high) {
+        if (Math.abs(d) < .01) { if (p < low || p > high) to = -1; return; }
+        var s = (low - p) / d, t = (high - p) / d;
+        from = Math.max(from, Math.min(s, t)); to = Math.min(to, Math.max(s, t));
+      };
+      cut(l.a.x, l.b.x - l.a.x, n.x - n.w, n.x + n.w); cut(l.a.y, l.b.y - l.a.y, n.y - n.r - 5, n.y + n.r + 6 + 14 * zoom);
+      return from < to;
+    };
+    // 同じ企業から出る2本が、ほぼ同じ向きに重なるか。
+    var close = function (l, m) {
+      var c = l.a === m.a || l.a === m.b ? l.a : l.b, p = l.a === c ? l.b : l.a, q = m.a === c ? m.b : m.a;
+      return p !== q && (p.x - c.x) * (q.x - c.x) + (p.y - c.y) * (q.y - c.y) > 0 && Math.abs(side(c, p, q)) < .2 * Math.hypot(p.x - c.x, p.y - c.y) * Math.hypot(q.x - c.x, q.y - c.y);
+    };
+    // 1つの企業をいまの場所に置いたときの読みにくさ。線の重なり、線の長さ、混み具合を足す。
+    var cost = function (n) {
+      var far = Math.sqrt(W * H / nodes.length), sum = 0, i, j;
+      for (i = 0; i < nodes.length; i++) {
+        var m = nodes[i];
+        if (m === n) continue;
+        var dx = Math.abs(m.x - n.x), dy = Math.abs(m.y - n.y), top = m.y > n.y ? n : m;
+        if (dx < n.w + m.w && dy < n.r + m.r + 26) return Infinity;
+        sum += Math.min(2, far * far * .12 / (dx * dx + dy * dy)) + (top.y + top.r + 40 > (top === n ? m : n).y - 20 && dx < n.w + m.w ? .6 : 0);
+      }
+      for (i = 0; i < links.length; i++) {
+        var l = links[i];
+        if (l.a !== n && l.b !== n) { if (over(l, n)) sum += 9; continue; }
+        var long = Math.hypot(l.a.x - l.b.x, l.a.y - l.b.y) / far;
+        sum += long * .5 + Math.max(0, long - 1.6) * 1.5;
+        for (j = 0; j < nodes.length; j++) if (over(l, nodes[j])) sum += 9;
+        for (j = 0; j < links.length; j++) if (links[j] !== l) sum += joined(l, links[j]) ? (close(l, links[j]) ? 3 : 0) : cross(l, links[j]) ? 3 : 0;
+      }
+      return sum + (n.hub ? Math.hypot(n.x - W / 2, n.y - H / 2) / far * 2 : 0);
+    };
     var tangle = function () {
-      var bad = 0, side = function (p, q, r) { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); };
+      var bad = 0;
       links.forEach(function (l, i) {
-        for (var j = i + 1; j < links.length; j++) {
-          var m = links[j];
-          if (l.a === m.a || l.a === m.b || l.b === m.a || l.b === m.b) continue;
-          if (side(l.a, l.b, m.a) * side(l.a, l.b, m.b) < 0 && side(m.a, m.b, l.a) * side(m.a, m.b, l.b) < 0) bad += 2;
-        }
-        nodes.forEach(function (n) {
-          if (n === l.a || n === l.b) return;
-          for (var t = .06; t < .95; t += .06) if (Math.abs(l.a.x + (l.b.x - l.a.x) * t - n.x) < n.w - 6 && l.a.y + (l.b.y - l.a.y) * t > n.y - n.r - 2 && l.a.y + (l.b.y - l.a.y) * t < n.y + n.r + 18) { bad += 1; return; }
-        });
+        for (var j = i + 1; j < links.length; j++) if (joined(l, links[j]) ? close(l, links[j]) : cross(l, links[j])) bad += 1;
+        nodes.forEach(function (n) { if (over(l, n)) bad += 3; });
       });
       return bad;
     };
+    // 企業を1つずつ、読みにくさが最も減る場所へ移す。
+    var tidy = function () {
+      for (var round = 0; round < 6; round++) {
+        var moved = false;
+        nodes.forEach(function (n) {
+          var x = n.x, y = n.y, now = cost(n), best = [now, x, y];
+          for (var i = 0; i < 15; i++) for (var j = 0; j < 13; j++) {
+            n.x = W * (i + .5) / 15; n.y = H * (j + .5) / 13; inside(n);
+            var c = cost(n);
+            if (c < best[0] - .05) best = [c, n.x, n.y];
+          }
+          n.x = best[1]; n.y = best[2];
+          if (best[0] < now) moved = true;
+        });
+        if (!moved) break;
+      }
+    };
     // いくつかの並びを試し、いちばん絡みの少ないものを使う。乱数を使わないので、毎回同じ形になる。
     var arrange = function () {
-      var best = null;
+      var tries = [], best = null, put = function (at) { nodes.forEach(function (n, i) { n.x = at[i][0]; n.y = at[i][1]; n.vx = n.vy = 0; }); };
+      var spots = function () { return nodes.map(function (n) { return [n.x, n.y]; }); };
+      calm = false;
       for (var turn = 0; turn < 16; turn++) {
         nodes.forEach(function (n, i) {
           var way = i * 2.4 * (1 + turn * .37) + turn, out = n.hub ? 0 : .12 + .3 * ((i * (turn + 3)) % nodes.length) / nodes.length;
           n.x = W / 2 + Math.cos(way) * W * out; n.y = H / 2 + Math.sin(way) * H * out; n.vx = n.vy = 0;
         });
         for (var t = 0; t < 260; t++) step(Math.max(.05, 1 - t / 250));
-        var bad = tangle();
-        if (!best || bad < best.bad) best = { bad: bad, at: nodes.map(function (n) { return [n.x, n.y]; }) };
+        tries.push({ bad: tangle(), at: spots() });
       }
-      nodes.forEach(function (n, i) { n.x = best.at[i][0]; n.y = best.at[i][1]; n.vx = n.vy = 0; });
+      tries.sort(function (p, q) { return p.bad - q.bad; }).slice(0, 3).forEach(function (one) {
+        put(one.at); tidy();
+        var bad = tangle();
+        if (!best || bad < best.bad) best = { bad: bad, at: spots() };
+      });
+      put(best.at);
+      nodes.forEach(function (n) { n.hx = n.x; n.hy = n.y; });
       box.dataset.tangle = best.bad;
-      heat = 0;
+      heat = 0; calm = true;
     };
     var draw = function () {
       var graph = box.querySelector('.graph'), width = Math.round(graph.clientWidth);
@@ -613,7 +670,7 @@
           if (!from) return;
           var p = at(e);
           if (!from.far && Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 5) return;
-          from.far = n.held = true; n.x = p.x; n.y = p.y; inside(n);
+          from.far = n.held = true; n.x = p.x; n.y = p.y; inside(n); n.hx = n.x; n.hy = n.y;
           if (heat < .3) { heat = .5; run(); }
         });
         var drop = function (e) { if (from && !from.far && e.type === 'pointerup') pick(picked === n.key ? '' : n.key); from = null; n.held = false; };
