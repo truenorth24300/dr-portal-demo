@@ -758,10 +758,12 @@ var drpText = (function () {
       var h = document.createElement('h3');
       h.textContent = who.querySelector('b').textContent;
       who.replaceChild(h, who.querySelector('b'));
+      var sum = add('p', 'sum', '');
       add('button', 'clear', '選択を解除').addEventListener('click', function () { pick(''); });
       var ul = add('ul', 'ties', '');
       links.forEach(function (l) { if (!off[l.kind] && (l.a === n || l.b === n)) ul.appendChild(l.li.cloneNode(true)); });
       ul.querySelectorAll('.show').forEach(function (b) { b.remove(); });
+      sum.textContent = '関係' + ul.children.length + '件';
       info.scrollTop = 0;
     };
     // 選んだ企業かつながる相手が、画面の外や下の説明の裏に隠れているときだけ、なるべく全部が入る所へ動かす。選んだ企業は必ず見せる。

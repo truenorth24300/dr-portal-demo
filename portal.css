@@ -110,7 +110,9 @@
 .latest li.group{background:var(--soft);padding:5px 10px;font-size:14px;font-weight:700;border:0}
 .latest li{padding:11px 0;border-bottom:1px solid #e3ebe7}
 .latest li>a{color:var(--ink);font-weight:700;line-height:1.55;text-decoration:none}.latest li>a:hover{color:var(--g);text-decoration:underline}
-.latest p{font-size:14px;line-height:1.6;color:var(--sub)}
+/* 外部サイトへ移るリンクの印。前の空白は、印だけが次の行に落ちないようにするため。 */
+:is(.latest li,.lead h3)>a[target=_blank]::after{content:"\a0\2197\fe0e";content:"\a0\2197\fe0e"/"（外部サイト）";color:var(--g);font-weight:400;font-size:.9em}
+.latest p{font-size:14px;line-height:1.6;color:var(--sub)}.free{font-size:13px;line-height:1.5;color:var(--sub);margin-top:6px}
 .latest small{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;font-size:13px;color:var(--sub);margin-top:2px}
 .latest .why{background:var(--soft);color:#075c47;padding:0 7px;font-weight:700}.latest small>:not(.why){margin-right:6px}
 .week .latest li>a{font-weight:400}
@@ -223,7 +225,7 @@
 .node:hover .dot,.node.on .dot{stroke:var(--y);stroke-width:3}.node:focus-visible .dot{stroke:#fff;stroke-width:4}.node.on text{fill:var(--y);font-weight:700}
 .graph line.near{stroke-width:3.6;opacity:1}.graph .dim{opacity:.45}.graph line.dim,.graph .tip.dim{opacity:.22}.graph .near .mark,.graph .mark.near{display:block}
 .info{height:0;min-height:100%;overflow:auto;padding:16px;border-left:1px solid var(--line);font-size:14px}.info h3{font-size:18px;margin-bottom:2px}.info .who{scroll-margin-bottom:130px}.info .who a{display:inline-block;margin-top:6px;font-weight:700}.info .who span{display:block;font-size:13px;color:var(--sub)}
-.info .clear{border:0;background:none;color:var(--g);text-decoration:underline;padding:6px 0;cursor:pointer;font-size:13px}
+.info .sum{display:inline-block;margin-right:14px;font-size:14px;font-weight:700}.info .clear{border:0;background:none;color:var(--g);text-decoration:underline;padding:6px 0;cursor:pointer;font-size:13px}
 .ties>li{padding:12px 0;border-top:1px solid #e3ebe7}.ties h3{font-size:15px}.ties p{font-size:14px;line-height:1.65}.ties .kind{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.ties .kind i{width:18px;height:4px;background:var(--k)}
 .proof{margin-top:4px!important}.proof li{padding:3px 0;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.proof small{display:block;font-size:12px;color:var(--sub)}
 .held{overflow:hidden}.map.big{position:fixed;inset:0;z-index:20;margin:0;padding:14px 20px;background:#fff;display:flex;flex-direction:column;overflow:auto}.map.big>p,.map.big>details,.map.big>.strip{display:none}.map.big .kinds{margin-top:4px}.map.big .board{flex:1;min-height:480px;grid-template-columns:minmax(0,1fr) 420px}.map.big .graph{min-height:0;overflow:hidden}
