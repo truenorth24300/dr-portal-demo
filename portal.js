@@ -630,7 +630,7 @@ var drpText = (function () {
     return parent.appendChild(e);
   };
   var build = function (box) {
-    var info = box.querySelector('.info'), graph = box.querySelector('.graph'), board = box.querySelector('.board'), rest = box.querySelector('details'), seek = box.querySelector('.seek select'), off = {}, picked = '', moving = 0, heat = 0, calm = false, W, H, svg, zoom = 1;
+    var info = box.querySelector('.info'), graph = box.querySelector('.graph'), board = box.querySelector('.board'), rest = box.querySelector('details'), seek = box.querySelector('.seek select'), off = {}, picked = '', moving = 0, heat = 0, calm = false, W, H, svg, zoom = 1, scale = 1;
     var nodes = Array.from(box.querySelectorAll('.members li')).map(function (li) {
       return { key: li.dataset.node, li: li, name: li.dataset.short, hub: li.dataset.node === box.dataset.hub, group: 'group' in li.dataset, page: !!li.querySelector('a'), deg: 0, vx: 0, vy: 0 };
     });
@@ -768,15 +768,29 @@ var drpText = (function () {
     var show = function (always) {
       if (!roomy()) return;
       var n = by[picked] || by[box.dataset.hub] || nodes[0], low = picked ? info.offsetHeight : 0, w = graph.clientWidth, h = graph.clientHeight - low;
-      svg.style.marginBottom = low + 'px';
+      svg.style.marginBottom = low + 'px'; box.classList.toggle('told', box.classList.contains('told') || !!picked);
       var all = [n], put = function (axis, size) {
         var at = all.map(function (m) { return m[axis]; }), mid = (Math.min.apply(null, at) + Math.max.apply(null, at)) / 2;
-        return Math.max(n[axis] - size + 60, Math.min(n[axis] - 60, mid - size / 2));
+        return Math.max(n[axis] * scale - size + 60, Math.min(n[axis] * scale - 60, mid * scale - size / 2));
       };
       if (picked) links.forEach(function (l) { if (!off[l.kind] && (l.a === n || l.b === n)) all.push(l.a, l.b); });
-      var hidden = all.some(function (m) { var x = m.x - graph.scrollLeft, y = m.y - graph.scrollTop; return x < 50 || x > w - 50 || y < 30 || y > h - 50; });
+      var hidden = all.some(function (m) { var x = m.x * scale - graph.scrollLeft, y = m.y * scale - graph.scrollTop; return x < 50 || x > w - 50 || y < 30 || y > h - 50; });
       if (always || hidden) graph.scrollTo(put('x', w), put('y', h));
     };
+    // 狭い画面で大きく表示した図の拡大・縮小。いま見ている所を中心に保つ。0 は全体が入る大きさ。
+    var sizes = Array.from(box.querySelectorAll('[data-size]'));
+    var resize = function (by) {
+      var w = graph.clientWidth, h = graph.clientHeight, x = (graph.scrollLeft + w / 2) / scale, y = (graph.scrollTop + h / 2) / scale;
+      var whole = Math.min(1, w / W, (h - (picked ? info.offsetHeight : 0)) / H);
+      var next = by ? Math.max(whole, Math.min(2, scale * by)) : whole;
+      scale = by && (scale - 1) * (next - 1) < -1e-6 ? 1 : next; // 1倍をまたぐときは、必ず1倍で止める
+      svg.style.width = W * scale + 'px';
+      graph.scrollTo(x * scale - w / 2, y * scale - h / 2);
+      sizes[0].disabled = scale <= whole; sizes[1].disabled = scale >= 2;
+      box.classList.add('told');
+    };
+    sizes.forEach(function (b) { b.addEventListener('click', function () { resize(Number(b.dataset.size)); }); });
+    graph.addEventListener('pointerdown', function () { box.classList.add('told'); });
     var pick = function (key, quiet) {
       picked = by[key] ? key : '';
       seek.value = picked;
@@ -893,6 +907,8 @@ var drpText = (function () {
       nodes.forEach(size);
       graph.textContent = '';
       svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'class': zoom > 1 ? 'large' : '', 'aria-label': box.querySelector('h2').textContent + 'の関係図' }, graph);
+      scale = 1;
+      sizes.forEach(function (b) { b.disabled = false; });
       if (roomy()) svg.style.width = W + 'px';
       links.forEach(function (l) {
         var base = { 'data-kind': l.kind };
@@ -948,6 +964,8 @@ var drpText = (function () {
       document.documentElement.classList.toggle('held', on);
       wide.textContent = on ? '元の大きさに戻す' : '大きく表示';
       wide.setAttribute('aria-pressed', String(on));
+      box.classList.remove('told');
+      seek.options[0].text = on && roomy() ? '企業を選ぶ' : '選んでください';
       for (var e = box; e !== document.body; e = e.parentElement) Array.from(e.parentElement.children).forEach(function (s) { if (s !== e) s.inert = on; });
       draw(); show(true);
     };
@@ -967,7 +985,7 @@ var drpText = (function () {
       b.addEventListener('click', function () { pick(n.key); up(); n.g.focus({ preventScroll: true }); });
       l.li.querySelector('.kind').append(b);
     });
-    box.querySelectorAll('.kinds, .seek, .board, .board + .note, .to-graph').forEach(function (e) { e.hidden = false; });
+    box.querySelectorAll('.kinds, .aim, .board, .board + .note, .to-graph').forEach(function (e) { e.hidden = false; });
     rest.open = false;
     return { id: box.dataset.map, box: box, draw: draw, pick: pick, grow: grow };
   };
