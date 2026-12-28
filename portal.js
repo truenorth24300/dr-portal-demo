@@ -1,3 +1,35 @@
+// 検索語と文章の比べ方。企業ディレクトリーと全件一覧で使う。
+var drpText = (function () {
+  // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
+  function plain(text) {
+    return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); })
+      .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
+  }
+  // 文章は読点ごとに分け、前後の語がつながって別の語に当たるのを防ぐ。
+  // 比べる形にした1文字ごとに、元の文章での位置（強調に使う）と、英単語の頭かどうか（小文字から大文字に変わる所も頭とみなす）を覚えておく。
+  function key(text) {
+    var flat = '', at = [], head = [], last = '';
+    Array.from(text).reduce(function (i, c) {
+      var s = /[、。]/.test(c) ? '|' : plain(c), first = !/[0-9\p{Script=Latin}]/u.test(last) || /\p{Ll}/u.test(last) && /\p{Lu}/u.test(c);
+      for (var n = 0; n < s.length; n++) { at.push([i, i + c.length]); head.push(first); }
+      flat += s;
+      last = c.normalize('NFKC').slice(-1);
+      return i + c.length;
+    }, 0);
+    return { flat: flat, at: at, head: head };
+  }
+  // 語が当たる位置。英数字3文字までの語（MAN、GEなど）は、英単語の途中（Germanyなど）には当てない。
+  function spots(k, word) {
+    var short = /^[a-z0-9]{1,3}$/.test(word), found = [];
+    for (var i = k.flat.indexOf(word); word && i > -1; i = k.flat.indexOf(word, i + 1)) {
+      if (!short || k.head[i]) found.push(i);
+    }
+    return found;
+  }
+  function hit(k, word) { return spots(k, word).length > 0; }
+  return { plain: plain, key: key, spots: spots, hit: hit };
+})();
+
 (function () {
   // 見本・購読案内などのクリックを、種類と、画面のどこから何へ進んだかだけ送る。人や端末の情報は送らない。失敗しても画面の動きには影響させない。
   document.addEventListener('click', function (e) {
@@ -11,20 +43,45 @@
     navigator.sendBeacon(window.drPortal.click, new Blob([JSON.stringify(sent)], { type: 'application/json' }));
   });
 
-  // 狭い画面では、上部メニューを「メニュー」ボタンで開閉する。
+  // 上部メニュー。広い画面では項目の下に、狭い画面では「メニュー」ボタンの中に、下位の項目を開く。
   var mast = document.querySelector('.mast'), menu = mast.querySelector('.menu');
+  var groups = Array.from(mast.querySelectorAll('nav > ul > li'));
+  function open(li, on) {
+    li.classList.toggle('open', on);
+    li.querySelector('button').setAttribute('aria-expanded', String(on));
+  }
+  function shut(but) { groups.forEach(function (li) { if (li !== but) open(li, false); }); }
   menu.hidden = false;
   mast.classList.add('ready');
   menu.addEventListener('click', function () { menu.setAttribute('aria-expanded', String(mast.classList.toggle('open'))); });
+  groups.forEach(function (li) {
+    var hover = false; // マウスを乗せて開いたときは、続けて押しても閉じない。
+    li.querySelector('button').addEventListener('click', function () { shut(li); open(li, hover || !li.classList.contains('open')); });
+    li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && menu.offsetParent === null) { shut(li); open(li, true); hover = true; } });
+    li.addEventListener('pointerleave', function (e) { if (hover) { open(li, false); hover = false; } });
+    li.addEventListener('focusout', function (e) { if (menu.offsetParent === null && !hover && !li.contains(e.relatedTarget)) open(li, false); });
+  });
+  // 同じ画面の中へ移る項目を選んだときも、メニューを閉じる。
+  function close() { shut(); mast.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); }
+  mast.addEventListener('click', function (e) { if (e.target.closest('nav a')) close(); });
+  document.addEventListener('click', function (e) { if (!mast.contains(e.target)) close(); });
+  mast.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var li = groups.find(function (x) { return x.classList.contains('open'); });
+    if (li) { open(li, false); li.querySelector('button').focus(); } else if (mast.classList.contains('open')) { close(); menu.focus(); }
+  });
 
-  // 注目ニュース。左の見出しを選ぶと、右の内容と関連情報が替わる。
+  // 注目ニュース。見出しを選ぶと、内容と関連情報が替わる。1列に並ぶ狭い画面では、選んだ内容の先頭まで送る。
   var choose = document.querySelector('.spot .choose');
   if (choose) {
     var heads = Array.from(choose.children), shows = Array.from(document.querySelectorAll('.spot article'));
     var turn = function (n) {
       heads.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === n)); shows[i].hidden = i !== n; });
     };
-    heads.forEach(function (b, i) { b.addEventListener('click', function () { turn(i); }); });
+    heads.forEach(function (b, i) { b.addEventListener('click', function () {
+      turn(i);
+      if (matchMedia('(max-width:860px)').matches) shows[i].scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    }); });
     choose.hidden = false;
     turn(0);
   }
@@ -56,7 +113,7 @@
   var saved = (document.cookie.match(/(?:^|; )drp_themes=([^;]*)/) || [])[1] || '';
   // 今ある分野だけを受け取る。古い名前や書き換えられた値は無視する。
   var chosen = buttons.map(function (b) { return b.dataset.theme; }).filter(function (t) { return saved.split('.').includes(t); });
-  var feeds = [];
+  var feeds = [], excerpts = [];
 
   function setChosen(list) {
     chosen = list;
@@ -76,53 +133,143 @@
   });
   clear.addEventListener('click', function () { setChosen([]); buttons[0].focus(); });
 
-  // 一覧ごとに、絞り込み・並べ替え・分野の優先表示を付ける。全件が枠の中にあり、スクロールで見る。
+  // 一覧ごとに、絞り込み・並べ替え・分野の優先表示を付ける。トップは先頭の数件だけ、全件一覧は全部を出す。
   document.querySelectorAll('.feed').forEach(function (feed) {
     var tabs = feed.querySelector('.tabs');
     if (!tabs) return;
-    var list = feed.querySelector('.latest');
-    var rows = Array.from(list.children); // 注目度の順
-    var tag = '', ranked = rows.slice(), sort = feed.querySelector('.sort');
-    function heading(text) {
+    var list = feed.querySelector('.latest'), sort = feed.querySelector('.sort'), all = feed.querySelector('.all'), full = feed.dataset.list;
+    var ranked = Array.from(list.children), rows = ranked; // 注目度の順
+    var state = { tag: '', sort: '', q: '' }, limit = Infinity;
+    function press(box, name) {
+      box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset[name] === state[name])); });
+    }
+    function group(text) {
       var li = document.createElement('li');
       li.className = 'group';
       li.textContent = text;
       return li;
     }
+    function day(r) { return r.querySelector('time').dateTime; }
     function show() {
-      var hits = rows.filter(function (r) { return !tag || r.dataset.tag === tag; });
+      rows = state.sort ? ranked.slice().sort(function (x, y) { return day(y).localeCompare(day(x)); }) : ranked;
+      var words = state.q.split(/[\s　]+/).map(drpText.plain).filter(Boolean);
+      var hits = rows.filter(function (r) {
+        if (state.tag && r.dataset.tag !== state.tag) return false;
+        if (words.length && !r.drpKey) r.drpKey = drpText.key(Array.from(r.querySelectorAll('a,p,small span')).map(function (x) { return x.textContent; }).join('、'));
+        return words.every(function (w) { return drpText.hit(r.drpKey, w); });
+      });
       var first = hits.filter(function (r) { return r.dataset.themes.split(',').some(function (t) { return chosen.includes(t); }); });
       var rest = hits.filter(function (r) { return !first.includes(r); });
-      var order = first.concat(rest);
-      rows.forEach(function (r) { r.hidden = !hits.includes(r); });
+      var order = first.concat(rest), seen = order.slice(0, limit);
+      rows.forEach(function (r) { r.hidden = !seen.includes(r); });
       list.replaceChildren.apply(list, order.concat(rows.filter(function (r) { return !hits.includes(r); })));
-      if (chosen.length) {
-        list.prepend(heading(first.length ? '選んだ分野 ' + first.length + '本' : '選んだ分野の記事はありません'));
-        if (rest.length) rest[0].before(heading('そのほか ' + rest.length + '本'));
+      if (chosen.length && hits.length) {
+        list.prepend(group(first.length ? '選んだ分野' + (full ? ' ' + first.length + '件' : '') : '選んだ分野の記事はありません'));
+        if (seen.includes(rest[0])) rest[0].before(group('そのほか' + (full ? ' ' + rest.length + '件' : '')));
       }
-      list.scrollTop = 0;
+      if (sort) press(sort, 'sort');
+      press(tabs, 'tag');
+      return hits.length;
     }
-    tabs.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      tag = b.dataset.tag;
-      tabs.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      show();
-    });
-    if (sort) {
-      sort.hidden = false;
-      sort.addEventListener('click', function (e) {
+    // いまの絞り込みをURLの引数にする。
+    function query(param) {
+      var p = new URLSearchParams();
+      if (state.tag) p.set(param, state.tag);
+      if (state.sort) p.set('sort', state.sort);
+      if (state.q.trim()) p.set('q', state.q.trim());
+      return p.toString() ? '?' + p : '';
+    }
+    var changed = function () { show(); };
+    if (all) {
+      // 全件一覧へのボタン。件数と行き先を、選んだ絞り込みに合わせる。
+      var counts = JSON.parse(all.dataset.counts), base = all.href;
+      changed = function () {
+        show();
+        all.querySelector('b').textContent = counts[state.tag] || 0;
+        all.href = base + query(feed.classList.contains('week') ? 'magazine' : 'region');
+      };
+      excerpts.push({ feed: feed, list: list, limit: function (n) { limit = n; show(); }, tag: function () { return state.tag; } });
+    }
+    if (full) changed = every(feed, state, show, query);
+    [[tabs, 'tag'], [sort, 'sort']].forEach(function (x) {
+      if (!x[0]) return;
+      x[0].hidden = false;
+      x[0].addEventListener('click', function (e) {
         var b = e.target.closest('button');
         if (!b) return;
-        var day = function (r) { return r.querySelector('time').dateTime; };
-        rows = b.dataset.sort ? ranked.slice().sort(function (x, y) { return day(y).localeCompare(day(x)); }) : ranked;
-        sort.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        show();
+        state[x[1]] = b.dataset[x[1]];
+        changed();
       });
-    }
-    tabs.hidden = false;
-    feeds.push(show);
+    });
+    feed.classList.add('on');
+    feeds.push(changed);
   });
+
+  // 全件一覧。条件をURLに残し、記事から戻ったときは、条件と読んでいた場所を元に戻す。
+  function every(feed, state, show, query) {
+    var param = feed.dataset.param, box = feed.querySelector('.tools label'), input = box.querySelector('input');
+    var hits = feed.querySelector('.hits b'), empty = feed.querySelector('.empty');
+    var given = new URLSearchParams(location.search);
+    if (feed.querySelector('.tabs [data-tag="' + CSS.escape(given.get(param) || '') + '"]')) state.tag = given.get(param) || '';
+    if (feed.querySelector('.sort') && given.get('sort') === 'new') state.sort = 'new';
+    state.q = input.value = (given.get('q') || '').slice(0, 80);
+    box.hidden = false;
+    var ready = false;
+    var changed = function () {
+      var n = show();
+      hits.textContent = n;
+      empty.hidden = n > 0;
+      if (!ready) return;
+      try { history.replaceState(history.state, '', location.pathname + query(param)); } catch (e) { /* 残せない環境でも、この画面の中では使える */ }
+      // 下の方を見ているときに絞り込んだら、一覧の先頭から見せる。
+      if (feed.getBoundingClientRect().top < 0) feed.scrollIntoView();
+    };
+    input.addEventListener('input', function () { state.q = input.value; changed(); });
+    empty.querySelector('button').addEventListener('click', function () { state.tag = ''; state.q = input.value = ''; changed(); input.focus(); });
+    var up = document.querySelector('.top-link');
+    window.addEventListener('scroll', function () { up.hidden = window.scrollY < 900; }, { passive: true });
+    up.addEventListener('click', function (e) { e.preventDefault(); window.scrollTo(0, 0); mast.querySelector('.logo').focus({ preventScroll: true }); });
+    // 記事ページの「一覧に戻る」で使う。このタブの中だけに残す。
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem('drp-every', JSON.stringify({ url: location.pathname + location.search, y: Math.round(window.scrollY), text: document.querySelector('h1').firstChild.textContent.trim() })); } catch (e) { /* 残せない環境では、ブラウザの「戻る」を使う */ }
+    });
+    setTimeout(function () {
+      ready = true;
+      try {
+        var last = JSON.parse(sessionStorage.getItem('drp-every'));
+        if (sessionStorage.getItem('drp-return') && last && last.url === location.pathname + location.search) window.scrollTo(0, last.y);
+        sessionStorage.removeItem('drp-return');
+      } catch (e) { /* 読めない環境では先頭から見せる */ }
+    });
+    return changed;
+  }
+
+  // トップの2つの欄。最新ニュースは6〜8件、今週のWeeklyは10〜12件の中で、左右の高さが最も近い件数にする。
+  function fit() {
+    if (excerpts.length < 2 || excerpts.some(function (x) { return x.tag(); })) return;
+    if (window.matchMedia('(max-width:860px)').matches) { excerpts[0].limit(6); excerpts[1].limit(10); return; }
+    var ends = [[6, 8], [10, 12]].map(function (range, i) {
+      var x = excerpts[i], found = [];
+      x.limit(range[1]);
+      var shown = Array.from(x.list.children).filter(function (r) { return !r.hidden && !r.classList.contains('group'); });
+      for (var n = range[0]; n <= Math.min(range[1], shown.length); n++) found.push([n, shown[n - 1].getBoundingClientRect().bottom]);
+      return found.length ? found : [[range[0], 0]];
+    });
+    var best = null;
+    ends[0].forEach(function (a) { ends[1].forEach(function (b) { var gap = Math.abs(a[1] - b[1]); if (!best || gap < best.gap - 1) best = { gap: gap, n: [a[0], b[0]] }; }); });
+    excerpts.forEach(function (x, i) { x.limit(best.n[i]); });
+  }
+  if (excerpts.length) {
+    feeds.push(fit);
+    var width = window.innerWidth, timer;
+    window.addEventListener('resize', function () {
+      if (window.innerWidth === width) return; // スマホの表示欄の伸び縮みでは数え直さない。
+      width = window.innerWidth;
+      clearTimeout(timer);
+      timer = setTimeout(fit, 150);
+    });
+    if (document.fonts) document.fonts.ready.then(fit);
+  }
   pick.hidden = false;
   paint();
 })();
@@ -251,30 +398,12 @@
 (function () {
   var root = document.querySelector('.firms');
   if (!root) return;
-  var STEP = 30;
+  var STEP = 30, plain = drpText.plain, key = drpText.key, spots = drpText.spots, hit = drpText.hit;
   var form = root.querySelector('form'), list = root.querySelector('.firm-list'), sort = root.querySelector('[name=sort]');
   var count = root.querySelector('.bar b'), reset = root.querySelector('.reset'), empty = root.querySelector('.empty'), more = root.querySelector('.more button');
-  var keys = Array.from(form.querySelectorAll('[data-key]'));
+  var keys = Array.from(form.querySelectorAll('[data-key]')), fold = form.querySelector('.fold button'), applied = form.querySelector('.fold span');
   var state = { q: '', in: '', place: '', theme: '', kind: '', key: '', sort: '' }, limit = STEP;
 
-  // 全角・半角、大文字・小文字、ひらがな・カタカナ、空白と記号の違いを無くす。氢（簡体字）と氫（繁体字）も同じとみなす。
-  function plain(text) {
-    return text.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 96); })
-      .replace(/氫/g, '氢').replace(/[\s・･.,，、。'’&＆\-‐–—−()（）「」]/g, '');
-  }
-  // 文章は読点ごとに分け、前後の語がつながって別の語に当たるのを防ぐ。
-  // 比べる形にした1文字ごとに、元の文章での位置（強調に使う）と、英単語の頭かどうか（小文字から大文字に変わる所も頭とみなす）を覚えておく。
-  function key(text) {
-    var flat = '', at = [], head = [], last = '';
-    Array.from(text).reduce(function (i, c) {
-      var s = /[、。]/.test(c) ? '|' : plain(c), first = !/[0-9\p{Script=Latin}]/u.test(last) || /\p{Ll}/u.test(last) && /\p{Lu}/u.test(c);
-      for (var n = 0; n < s.length; n++) { at.push([i, i + c.length]); head.push(first); }
-      flat += s;
-      last = c.normalize('NFKC').slice(-1);
-      return i + c.length;
-    }, 0);
-    return { flat: flat, at: at, head: head };
-  }
   function parts(p) {
     var span = p.querySelector('span'), part = key(span.textContent);
     part.span = span;
@@ -282,15 +411,6 @@
     part.also = p.dataset.also.split('|').filter(Boolean).map(function (x) { return x.split('=').map(key); });
     return part;
   }
-  // 語が当たる位置。英数字3文字までの語（MAN、GEなど）は、英単語の途中（Germanyなど）には当てない。
-  function spots(k, word) {
-    var short = /^[a-z0-9]{1,3}$/.test(word), found = [];
-    for (var i = k.flat.indexOf(word); word && i > -1; i = k.flat.indexOf(word, i + 1)) {
-      if (!short || k.head[i]) found.push(i);
-    }
-    return found;
-  }
-  function hit(k, word) { return spots(k, word).length > 0; }
   // 英数字の語が、1語まるごと一致するか（MITは、Mitsubishiより「MIT」を先にする）。日本語の語は、一致すればよい。
   function whole(k, word) {
     return spots(k, word).some(function (i) { var n = i + word.length; return !/^[a-z0-9]+$/.test(word) || k.head[i] && (n === k.flat.length || k.head[n] || !/[a-z0-9]/.test(k.flat[n])); });
@@ -361,6 +481,9 @@
     more.textContent = 'さらに表示（残り' + (hits.length - limit) + '件）';
     reset.hidden = !['q', 'place', 'theme', 'kind', 'key'].some(function (f) { return state[f]; });
     keys.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.key === state.key)); });
+    // 狭い画面では詳細条件を閉じているので、効いている条件をボタンの下に出す。
+    var on = [state.in && '検索する範囲：' + form.querySelector('[name=in]:checked').parentNode.textContent.trim(), state.kind && '組織区分：' + state.kind, state.key && (/[A-Z]/.test(state.key) ? 'ABC：' : '五十音：') + state.key].filter(Boolean).join('、');
+    applied.textContent = on && '適用中　' + on;
     return hits;
   }
   function link() {
@@ -403,6 +526,11 @@
   form.elements.q.addEventListener('input', function () { change('q', this.value); });
   Array.from(form.elements.in).forEach(function (r) { r.addEventListener('change', function () { change('in', this.value); }); });
   ['place', 'theme', 'kind'].forEach(function (f) { form.elements[f].addEventListener('change', function () { change(f, this.value); }); });
+  fold.addEventListener('click', function () {
+    var open = form.classList.toggle('open');
+    fold.setAttribute('aria-expanded', String(open));
+    fold.textContent = open ? '詳細条件を閉じる' : '詳細条件を開く';
+  });
   sort.addEventListener('change', function () { change('sort', this.value === 'fit' ? '' : this.value); });
   keys.forEach(function (b) { b.addEventListener('click', function () { change('key', state.key === b.dataset.key ? '' : b.dataset.key); }); });
   reset.addEventListener('click', function () {
@@ -424,6 +552,21 @@
   read();
   paint();
   keep();
+})();
+
+// 記事ページ：全件一覧から来たときは、見ていた条件と場所のまま一覧へ戻す。一覧と記事のほかの画面を開いたら忘れる。
+(function () {
+  var last = null, back = document.querySelector('.piece .back');
+  try {
+    if (!document.querySelector('.piece,.every')) sessionStorage.removeItem('drp-every');
+    last = JSON.parse(sessionStorage.getItem('drp-every'));
+  } catch (e) { /* 読めない環境では出さない */ }
+  if (!back || !last) return;
+  var a = document.createElement('a');
+  a.href = last.url;
+  a.textContent = '← ' + last.text + 'の一覧に戻る';
+  a.addEventListener('click', function () { try { sessionStorage.setItem('drp-return', '1'); } catch (e) { /* 先頭から見せる */ } });
+  back.prepend(a);
 })();
 
 // 企業ページ：検索から来たときは、条件と件数を付けて検索結果へ戻す。企業・記事・業界マップ以外の画面を開いたら忘れる。
@@ -487,12 +630,14 @@
     return parent.appendChild(e);
   };
   var build = function (box) {
-    var info = box.querySelector('.info'), off = {}, picked = '', moving = 0, heat = 0, calm = false, W, H, svg, zoom = 1;
+    var info = box.querySelector('.info'), graph = box.querySelector('.graph'), board = box.querySelector('.board'), rest = box.querySelector('details'), seek = box.querySelector('.seek select'), off = {}, picked = '', moving = 0, heat = 0, calm = false, W, H, svg, zoom = 1;
     var nodes = Array.from(box.querySelectorAll('.members li')).map(function (li) {
       return { key: li.dataset.node, li: li, name: li.dataset.short, hub: li.dataset.node === box.dataset.hub, group: 'group' in li.dataset, page: !!li.querySelector('a'), deg: 0, vx: 0, vy: 0 };
     });
     var by = {};
     nodes.forEach(function (n) { by[n.key] = n; });
+    // 狭い画面で大きく表示している間は、画面より広い図を指で動かして見る。
+    var roomy = function () { return box.classList.contains('big') && matchMedia('(max-width:860px)').matches; };
     var links = Array.from(box.querySelectorAll('.ties > li')).map(function (li) {
       return { li: li, a: by[li.dataset.a], b: by[li.dataset.b], kind: li.dataset.kind, pending: 'pending' in li.dataset, mark: li.dataset.mark, shift: 0 };
     });
@@ -600,9 +745,11 @@
     };
     var tell = function () {
       info.textContent = '';
-      var n = by[picked], add = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return info.appendChild(e); };
+      var n = by[picked];
+      info.classList.toggle('none', !n);
+      var add = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return info.appendChild(e); };
       if (!n) {
-        add('h3', '', '円を押すと関係が分かります');
+        add('h3', '', '円か企業名を押すと関係が分かります');
         add('p', '', 'つながる相手と、根拠になる記事や発表をここに出します。円はつまんで動かせます。');
         return;
       }
@@ -614,14 +761,30 @@
       add('button', 'clear', '選択を解除').addEventListener('click', function () { pick(''); });
       var ul = add('ul', 'ties', '');
       links.forEach(function (l) { if (!off[l.kind] && (l.a === n || l.b === n)) ul.appendChild(l.li.cloneNode(true)); });
+      ul.querySelectorAll('.show').forEach(function (b) { b.remove(); });
       info.scrollTop = 0;
+    };
+    // 選んだ企業かつながる相手が、画面の外や下の説明の裏に隠れているときだけ、なるべく全部が入る所へ動かす。選んだ企業は必ず見せる。
+    var show = function (always) {
+      if (!roomy()) return;
+      var n = by[picked] || by[box.dataset.hub] || nodes[0], low = picked ? info.offsetHeight : 0, w = graph.clientWidth, h = graph.clientHeight - low;
+      svg.style.marginBottom = low + 'px';
+      var all = [n], put = function (axis, size) {
+        var at = all.map(function (m) { return m[axis]; }), mid = (Math.min.apply(null, at) + Math.max.apply(null, at)) / 2;
+        return Math.max(n[axis] - size + 60, Math.min(n[axis] - 60, mid - size / 2));
+      };
+      if (picked) links.forEach(function (l) { if (!off[l.kind] && (l.a === n || l.b === n)) all.push(l.a, l.b); });
+      var hidden = all.some(function (m) { var x = m.x - graph.scrollLeft, y = m.y - graph.scrollTop; return x < 50 || x > w - 50 || y < 30 || y > h - 50; });
+      if (always || hidden) graph.scrollTo(put('x', w), put('y', h));
     };
     var pick = function (key, quiet) {
       picked = by[key] ? key : '';
+      seek.value = picked;
       light(picked); tell();
       if (!quiet) history.replaceState(null, '', '#' + box.dataset.map + (picked ? ':' + picked : ''));
       // 説明が図の下に来る狭い画面では、企業名が見えるところまで送る。
-      if (!quiet && picked && info.offsetTop > info.previousElementSibling.offsetTop) info.querySelector('.who').scrollIntoView({ block: 'nearest' });
+      if (roomy()) show();
+      else if (!quiet && picked && info.offsetTop > graph.offsetTop) info.querySelector('.who').scrollIntoView({ block: 'nearest' });
     };
     var run = function () {
       cancelAnimationFrame(moving);
@@ -694,12 +857,13 @@
         if (!moved) break;
       }
     };
-    // いくつかの並びを試し、いちばん絡みの少ないものを使う。乱数を使わないので、毎回同じ形になる。
+    // いくつかの並びを試し、いちばん絡みの少ないものを使う。乱数を使わないので、毎回同じ形になる。同じ大きさに戻ったときは、前の結果を使う。
+    var known = {};
     var arrange = function () {
-      var tries = [], best = null, put = function (at) { nodes.forEach(function (n, i) { n.x = at[i][0]; n.y = at[i][1]; n.vx = n.vy = 0; }); };
+      var same = W + 'x' + H, tries = [], best = known[same], put = function (at) { nodes.forEach(function (n, i) { n.x = at[i][0]; n.y = at[i][1]; n.vx = n.vy = 0; }); };
       var spots = function () { return nodes.map(function (n) { return [n.x, n.y]; }); };
       calm = false;
-      for (var turn = 0; turn < 16; turn++) {
+      for (var turn = 0; !best && turn < 16; turn++) {
         nodes.forEach(function (n, i) {
           var way = i * 2.4 * (1 + turn * .37) + turn, out = n.hub ? 0 : .12 + .3 * ((i * (turn + 3)) % nodes.length) / nodes.length;
           n.x = W / 2 + Math.cos(way) * W * out; n.y = H / 2 + Math.sin(way) * H * out; n.vx = n.vy = 0;
@@ -707,19 +871,21 @@
         for (var t = 0; t < 260; t++) step(Math.max(.05, 1 - t / 250));
         tries.push({ bad: tangle(), at: spots() });
       }
-      tries.sort(function (p, q) { return p.bad - q.bad; }).slice(0, 6).forEach(function (one) {
+      if (!best) tries.sort(function (p, q) { return p.bad - q.bad; }).slice(0, 6).forEach(function (one) {
         put(one.at); tidy();
         var bad = tangle();
         if (!best || bad < best.bad) best = { bad: bad, at: spots() };
       });
+      known[same] = best;
       put(best.at);
       nodes.forEach(function (n) { n.hx = n.x; n.hy = n.y; });
       box.dataset.tangle = best.bad;
       heat = 0; calm = true;
     };
     var draw = function () {
-      var graph = box.querySelector('.graph'), width = Math.round(graph.clientWidth);
-      var tall = box.classList.contains('big') ? Math.max(480, graph.clientHeight) : width > 640 ? Math.max(576, Math.min(656, Math.round(width * .72) + 16)) : 636;
+      var width = Math.round(graph.clientWidth);
+      if (width && roomy()) width = Math.max(720, width);
+      var tall = roomy() ? Math.max(820, graph.clientHeight) : box.classList.contains('big') ? Math.max(480, graph.clientHeight) : width > 640 ? Math.max(576, Math.min(656, Math.round(width * .72) + 16)) : 636;
       if (!width || width === W && tall === H) return;
       cancelAnimationFrame(moving);
       // 幅があるときは、企業名を大きくする。
@@ -727,6 +893,7 @@
       nodes.forEach(size);
       graph.textContent = '';
       svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'class': zoom > 1 ? 'large' : '', 'aria-label': box.querySelector('h2').textContent + 'の関係図' }, graph);
+      if (roomy()) svg.style.width = W + 'px';
       links.forEach(function (l) {
         var base = { 'data-kind': l.kind };
         l.line = el('line', l.pending ? { 'data-kind': l.kind, 'data-pending': 1 } : base, svg);
@@ -736,22 +903,26 @@
         n.g = el('g', { 'class': 'node' + (n.hub ? ' hub' : ''), tabindex: 0, role: 'button', 'aria-label': n.li.querySelector('b').textContent + '、関係' + n.deg + '件' }, svg);
         if (n.page) n.g.setAttribute('data-page', 1);
         if (n.group) n.g.setAttribute('data-group', 1);
+        el('rect', { 'class': 'hit name', x: -n.w, y: 0, width: n.w * 2, height: n.r + 10 + 14 * zoom }, n.g); // 企業名の上も押せるようにする
         el('circle', { 'class': 'hit', r: Math.max(22, n.r + 4) }, n.g);
         if (n.group) el('rect', { 'class': 'dot', x: -n.r * .9, y: -n.r * .9, width: n.r * 1.8, height: n.r * 1.8, rx: 3 }, n.g); else el('circle', { 'class': 'dot', r: n.r }, n.g);
         el('text', { y: n.r + 3 + 13 * zoom }, n.g).textContent = n.name;
-        var from = null;
+        var from = null, dragged = false;
         var at = function (e) { var r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
-        n.g.addEventListener('pointerdown', function (e) { from = at(e); from.far = false; try { n.g.setPointerCapture(e.pointerId); } catch (x) { /* 取れなくても押すことはできる */ } });
+        n.g.addEventListener('pointerdown', function (e) { dragged = false; from = at(e); from.far = false; from.still = e.pointerType === 'touch' && (roomy() || e.target.matches('.name, text')); if (!from.still) try { n.g.setPointerCapture(e.pointerId); } catch (x) { /* 取れなくても押すことはできる */ } });
         n.g.addEventListener('pointermove', function (e) {
           if (!from) return;
           var p = at(e);
-          if (!from.far && Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < 5) return;
+          if (!from.far && Math.abs(p.x - from.x) + Math.abs(p.y - from.y) < (from.still ? 10 : 5)) return;
+          if (from.still) { from.far = true; return; } // 指で企業名からなぞったときは、画面を動かす操作とみなし、選びもしない
           from.far = n.held = true; n.x = p.x; n.y = p.y; inside(n); n.hx = n.x; n.hy = n.y;
           if (heat < .3) { heat = .5; run(); }
         });
-        var drop = function (e) { if (from && !from.far && e.type === 'pointerup') pick(picked === n.key ? '' : n.key); from = null; n.held = false; };
+        var drop = function () { dragged = !!from && from.far; from = null; n.held = false; };
         n.g.addEventListener('pointerup', drop);
         n.g.addEventListener('pointercancel', drop);
+        // 離した時点（pointerup）で選ぶと、下から出る説明のリンクを同じ操作で押してしまうので、click で選ぶ。
+        n.g.addEventListener('click', function () { if (!dragged) pick(picked === n.key ? '' : n.key); });
         n.g.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') light(n.key); });
         n.g.addEventListener('pointerleave', function () { if (!from) light(picked); });
         n.g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(picked === n.key ? '' : n.key); } });
@@ -778,12 +949,26 @@
       wide.textContent = on ? '元の大きさに戻す' : '大きく表示';
       wide.setAttribute('aria-pressed', String(on));
       for (var e = box; e !== document.body; e = e.parentElement) Array.from(e.parentElement.children).forEach(function (s) { if (s !== e) s.inert = on; });
-      draw();
+      draw(); show(true);
     };
     wide.addEventListener('click', function () { grow(!box.classList.contains('big')); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('big')) { grow(false); wide.focus(); } });
-    box.querySelectorAll('.kinds, .board, .board + .note').forEach(function (e) { e.hidden = false; });
-    box.querySelector('details').open = false;
+    // 企業を名前で選ぶ欄（狭い画面だけに出す）。中心の企業、つながりの多い企業の順。
+    nodes.slice().sort(function (a, b) { return b.hub - a.hub || b.deg - a.deg; }).forEach(function (n) { seek.add(new Option(n.name + '（' + n.deg + '件）', n.key)); });
+    seek.addEventListener('change', function () { pick(this.value); });
+    // 図と一覧の行き来。一覧の「図で見る」は、中心でない方の企業を選んで図へ送る。
+    var up = function () { board.scrollIntoView({ block: 'start' }); };
+    box.querySelector('.to-list').addEventListener('click', function () { rest.open = true; rest.scrollIntoView({ block: 'start' }); rest.querySelector('summary').focus({ preventScroll: true }); });
+    box.querySelector('.to-graph button').addEventListener('click', function () { up(); (by[picked] || by[box.dataset.hub] || nodes[0]).g.focus({ preventScroll: true }); });
+    links.forEach(function (l) {
+      var b = document.createElement('button'), n = l.a.hub ? l.b : l.a;
+      b.type = 'button'; b.className = 'show'; b.textContent = '図で見る';
+      b.setAttribute('aria-label', l.li.querySelector('h3').textContent + 'を図で見る');
+      b.addEventListener('click', function () { pick(n.key); up(); n.g.focus({ preventScroll: true }); });
+      l.li.querySelector('.kind').append(b);
+    });
+    box.querySelectorAll('.kinds, .seek, .board, .board + .note, .to-graph').forEach(function (e) { e.hidden = false; });
+    rest.open = false;
     return { id: box.dataset.map, box: box, draw: draw, pick: pick, grow: grow };
   };
   var maps = Array.from(root.querySelectorAll('.map')).map(build), tabs = Array.from(root.querySelectorAll('.which button')), now;
