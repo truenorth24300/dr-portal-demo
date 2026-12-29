@@ -133,12 +133,39 @@ var drpText = (function () {
   });
   clear.addEventListener('click', function () { setChosen([]); buttons[0].focus(); });
 
+  // 見出しが2行になるとき、言葉の途中では折り返さない。区切ってよい所にだけ <wbr> を入れる（2行の長さはCSSでそろえる）。
+  if (window.Intl && Intl.Segmenter) {
+    var words = new Intl.Segmenter('ja', { granularity: 'word' });
+    document.querySelectorAll('.latest > li > a').forEach(function (a) {
+      if (a.children.length) return;
+      var parts = [], join = false;
+      Array.from(words.segment(a.textContent), function (s) { return s.segment; }).forEach(function (w, i, all) {
+        var after = /^[ぁ-んー、。・，．」）』】％%\s]+$|^[製級型用系化率網素州省県市社]$|^電池$/.test(w);  // 前の言葉に付ける
+        if (parts.length && (join || after)) parts[parts.length - 1] += w; else parts.push(w);
+        join = /[「（『【・A-Za-z0-9.,]$/.test(w) && !/^[「（『【]/.test(all[i + 1] || '') && w !== '・' || !after && /^[一-龠]$/.test(w) && /^[一-龠]/.test(all[i + 1] || '');
+      });
+      a.textContent = '';
+      parts.forEach(function (w, i) { if (i) a.appendChild(document.createElement('wbr')); a.appendChild(document.createTextNode(w)); });
+      a.classList.add('cut');
+    });
+  }
+
+  // 最新ニュースのNEW。発表の時刻が分かれば24時間以内、日付だけなら当日（日本時間）。開いた時点で決めるので、後から古くなっても残らない。
+  document.querySelectorAll('.latest .when time').forEach(function (t) {
+    var at = t.dateTime, now = Date.now(), age = now - Date.parse(at);
+    if (at.length > 10 ? age < 0 || age > 864e5 : at !== new Date(now + 324e5).toISOString().slice(0, 10)) return;
+    var b = document.createElement('b');
+    b.className = 'new';
+    b.textContent = 'NEW';
+    t.after(b);
+  });
+
   // 一覧ごとに、絞り込み・並べ替え・分野の優先表示を付ける。トップは先頭の数件だけ、全件一覧は全部を出す。
   document.querySelectorAll('.feed').forEach(function (feed) {
     var tabs = feed.querySelector('.tabs');
     if (!tabs) return;
     var list = feed.querySelector('.latest'), sort = feed.querySelector('.sort'), all = feed.querySelector('.all'), full = feed.dataset.list;
-    var ranked = Array.from(list.children), rows = ranked; // 注目度の順
+    var rows = Array.from(list.children); // 最新ニュースは新着順、Weeklyは注目度の順
     var state = { tag: '', sort: '', q: '' }, limit = Infinity;
     function press(box, name) {
       box.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset[name] === state[name])); });
@@ -149,21 +176,38 @@ var drpText = (function () {
       li.textContent = text;
       return li;
     }
-    function day(r) { return r.querySelector('time').dateTime; }
+    function has(r) { return r.dataset.themes.split(',').some(function (t) { return chosen.includes(t); }); }
+    // 地域別・分野別のまとまり。分野が複数ある記事は、選んだ分野、無ければ最初の分野に入れる。
+    function groups(hits) {
+      var region = state.sort === 'region', names = [];
+      (region ? tabs : pick).querySelectorAll(region ? '[data-tag]' : '[data-theme]').forEach(function (b) {
+        var key = region ? b.dataset.tag : b.dataset.theme;
+        if (key) names.push([key, b.textContent.trim().replace(/ \d+$/, '')]);
+      });
+      if (!region) names.sort(function (x, y) { return chosen.includes(y[0]) - chosen.includes(x[0]); });
+      function home(r) {
+        var own = r.dataset.themes.split(',');
+        return region ? r.dataset.tag : own.find(function (t) { return chosen.includes(t); }) || own[0];
+      }
+      return names.concat([['', '分野なし']]).map(function (n) { return [n[1], hits.filter(function (r) { return home(r) === n[0]; })]; }).filter(function (g) { return g[1].length; });
+    }
     function show() {
-      rows = state.sort ? ranked.slice().sort(function (x, y) { return day(y).localeCompare(day(x)); }) : ranked;
       var words = state.q.split(/[\s　]+/).map(drpText.plain).filter(Boolean);
       var hits = rows.filter(function (r) {
         if (state.tag && r.dataset.tag !== state.tag) return false;
         if (words.length && !r.drpKey) r.drpKey = drpText.key(Array.from(r.querySelectorAll('a,p,small span')).map(function (x) { return x.textContent; }).join('、'));
         return words.every(function (w) { return drpText.hit(r.drpKey, w); });
       });
-      var first = hits.filter(function (r) { return r.dataset.themes.split(',').some(function (t) { return chosen.includes(t); }); });
+      if (state.sort === 'rank') hits.sort(function (x, y) { return y.dataset.rank - x.dataset.rank; });
+      var grouped = state.sort === 'region' || state.sort === 'theme';
+      var first = grouped ? [] : hits.filter(has);
       var rest = hits.filter(function (r) { return !first.includes(r); });
       var order = first.concat(rest), seen = order.slice(0, limit);
       rows.forEach(function (r) { r.hidden = !seen.includes(r); });
       list.replaceChildren.apply(list, order.concat(rows.filter(function (r) { return !hits.includes(r); })));
-      if (chosen.length && hits.length) {
+      if (grouped) {
+        groups(hits).forEach(function (g) { list.append.apply(list, [group(g[0] + ' ' + g[1].length + '件')].concat(g[1])); });
+      } else if (chosen.length && hits.length) {
         list.prepend(group(first.length ? '選んだ分野' + (full ? ' ' + first.length + '件' : '') : '選んだ分野の記事はありません'));
         if (seen.includes(rest[0])) rest[0].before(group('そのほか' + (full ? ' ' + rest.length + '件' : '')));
       }
@@ -211,7 +255,7 @@ var drpText = (function () {
     var hits = feed.querySelector('.hits b'), empty = feed.querySelector('.empty');
     var given = new URLSearchParams(location.search);
     if (feed.querySelector('.tabs [data-tag="' + CSS.escape(given.get(param) || '') + '"]')) state.tag = given.get(param) || '';
-    if (feed.querySelector('.sort') && given.get('sort') === 'new') state.sort = 'new';
+    if (feed.querySelector('.sort [data-sort="' + CSS.escape(given.get('sort') || '') + '"]')) state.sort = given.get('sort') || '';
     state.q = input.value = (given.get('q') || '').slice(0, 80);
     box.hidden = false;
     var ready = false;
@@ -244,11 +288,11 @@ var drpText = (function () {
     return changed;
   }
 
-  // トップの2つの欄。最新ニュースは6〜8件、今週のWeeklyは10〜12件の中で、左右の高さが最も近い件数にする。
+  // トップの2つの欄。最新ニュースは10件。今週のWeeklyは7〜16件の中で、左右の高さが最も近い件数にする。
   function fit() {
     if (excerpts.length < 2 || excerpts.some(function (x) { return x.tag(); })) return;
-    if (window.matchMedia('(max-width:860px)').matches) { excerpts[0].limit(6); excerpts[1].limit(10); return; }
-    var ends = [[6, 8], [10, 12]].map(function (range, i) {
+    if (window.matchMedia('(max-width:860px)').matches) { excerpts[0].limit(10); excerpts[1].limit(10); return; }
+    var ends = [[10, 10], [7, 16]].map(function (range, i) {
       var x = excerpts[i], found = [];
       x.limit(range[1]);
       var shown = Array.from(x.list.children).filter(function (r) { return !r.hidden && !r.classList.contains('group'); });

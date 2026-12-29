@@ -109,16 +109,21 @@
 @media(max-width:1200px){.pick .art{width:0;height:0}.art.end{display:block}}
 .latest li.group{background:var(--soft);padding:5px 10px;font-size:14px;font-weight:700;border:0}
 .latest li{padding:11px 0;border-bottom:1px solid #e3ebe7}
-.latest li>a{color:var(--ink);font-weight:700;line-height:1.55;text-decoration:none}.latest li>a:hover{color:var(--g);text-decoration:underline}
+.latest li>:is(a,span){color:var(--ink);font-weight:700;line-height:1.55;text-decoration:none}.latest li>a:hover{color:var(--g);text-decoration:underline}
 /* 外部サイトへ移るリンクの印。前の空白は、印だけが次の行に落ちないようにするため。 */
 :is(.latest li,.lead h3)>a[target=_blank]::after{content:"\a0\2197\fe0e";content:"\a0\2197\fe0e"/"（外部サイト）";color:var(--g);font-weight:400;font-size:.9em}
 .latest p{font-size:14px;line-height:1.6;color:var(--sub)}.free{font-size:13px;line-height:1.5;color:var(--sub);margin-top:6px}
 .latest small{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;font-size:13px;color:var(--sub);margin-top:2px}
 .latest .why{background:var(--soft);color:#075c47;padding:0 7px;font-weight:700}.latest small>:not(.why){margin-right:6px}
 .week .latest li>a{font-weight:400}
-/* トップの2つの欄。件数はブラウザ側で高さを見て決める。JSが動かないときは7件と11件。 */
+/* 最新ニュースの行。日付・地域・見出しを1行に並べ、狭い画面では日付と地域を見出しの上に置く。 */
+.when{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font-size:14px;line-height:1.7;color:var(--sub)}.when time{min-width:2.9em;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}.when .area{color:#075c47}.when .new{order:3;padding:0 6px;background:var(--g);color:#fff;font-size:11px;line-height:1.6;letter-spacing:.04em}
+@media(min-width:861px){.two .latest li:has(>.when){display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:0 10px}.two .latest li[hidden]{display:none}.two .when{grid-row:1/3;align-content:start}}
+.every h1 small span{display:inline-block;margin-right:14px}.latest li>a{display:block;word-break:auto-phrase;text-wrap:balance}.latest li>a.cut{word-break:keep-all;overflow-wrap:anywhere}
+#drp-news{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+/* トップの2つの欄。件数はブラウザ側で高さを見て決める。JSが動かないときは10件と11件。 */
 .two .feed{display:flex;flex-direction:column}.two .latest li{padding:9px 0}.two .latest p{line-height:1.5}
-.two .feed:not(.on) .latest li:nth-child(n+8),.two .week:not(.on) .latest li:nth-child(n+12){display:none}.two .week:not(.on) .latest li:nth-child(-n+11){display:list-item}
+.two .feed:not(.on):not(.week) .latest li:nth-child(n+11),.two .week:not(.on) .latest li:nth-child(n+12){display:none}.two .week:not(.on) .latest li:nth-child(-n+11){display:list-item}
 .two .more{margin-top:auto!important;padding-top:16px}.all b{margin-inline:.15em}.all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:6px 14px;border:1px solid var(--g);background:#fff;text-decoration:none}.all:hover{background:var(--soft)}
 .two+.in .how{margin:-20px 0 30px}.all::after{content:"";width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%230b7c60' stroke-width='1.8'%3E%3Cpath d='M4 2.500H11.500V10M11.500 2.500 2.500 11.500'/%3E%3C/svg%3E") center/contain no-repeat}
 /* 全件一覧 */
@@ -127,7 +132,7 @@
 .tools{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 0;background:#fff;border-bottom:2px solid var(--g)}.tools .tabs{margin:0}.tools .sort{position:static}
 .tools label{flex:1 1 14em;max-width:26em}.tools label span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tools input{display:block;width:100%;min-height:42px;padding:6px 10px;border:1px solid #9db3aa;border-radius:0;background:#fff;color:var(--ink);font-size:16px}
 .tools .hits{margin-left:auto;font-size:14px;white-space:nowrap}.hits b{font-size:21px;font-variant-numeric:tabular-nums;margin-right:2px}
-.every .latest li:not(.group){display:grid;grid-template-columns:minmax(0,1fr) 21em;gap:0 32px;padding:12px 4px}.every .latest a,.every .latest p{grid-column:1}.every .latest small{grid-column:2;grid-row:1/3;align-content:center;margin:0}.every .empty button{border:0;background:none;color:var(--g);text-decoration:underline;font-weight:700;padding:8px;cursor:pointer}
+.every .latest li:not(.group){display:grid;grid-template-columns:minmax(0,1fr) 21em;gap:0 32px;padding:12px 4px}.every .latest a,.every .latest p,.every .when{grid-column:1}.every .latest small{grid-column:2;grid-row:1/4;align-content:center;margin:0}.every .empty button{border:0;background:none;color:var(--g);text-decoration:underline;font-weight:700;padding:8px;cursor:pointer}
 .drp .top-link{position:fixed;right:16px;bottom:16px;z-index:4;padding:10px 16px;background:var(--deep);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
 @media(max-width:860px){.every .latest li:not(.group){display:block;padding:11px 0}.every .latest small{margin-top:2px}.tools{gap:6px 12px;padding:8px 0}.tools .tabs{flex:1 0 100%;gap:4px}.tools .tabs button{flex:1 1 auto;padding-inline:3px;font-size:clamp(12px,3.5vw,14px);white-space:nowrap}.tools label{flex:1 1 9em;max-width:none}.every h1 small{display:block;margin:0}}
 @media print{.tools,.top-link,.every .pick{display:none}}
