@@ -33,7 +33,7 @@
 .hero h1{font-size:clamp(24px,2.7vw,32px);font-weight:900}
 .hero h1 span{white-space:nowrap}
 /* スマホだけに出す、最新ニュースへの近道。 */
-.drp .near{display:none}@media(max-width:860px){.drp .near{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-bottom:-10px;color:#fff;font-size:15px;font-weight:700;text-decoration:none}.near::after{content:"\2193";content:"\2193"/""}#drp-news{scroll-margin-top:12px}}
+.drp .to-news{display:none}@media(max-width:860px){.drp .to-news{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-bottom:-10px;color:#fff;font-size:15px;font-weight:700;text-decoration:none}.to-news::after{content:"\2193";content:"\2193"/""}#drp-news{scroll-margin-top:12px}}
 .find label{display:block;font-size:14px;margin-bottom:6px}
 .find div{display:flex}
 .find input{flex:1;border:0;border-radius:0;padding:12px 14px;color:var(--ink);background:#fff}
