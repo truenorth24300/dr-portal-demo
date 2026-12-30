@@ -136,13 +136,13 @@ var drpText = (function () {
   // 見出しが2行になるとき、言葉の途中では折り返さない。区切ってよい所にだけ <wbr> を入れる（2行の長さはCSSでそろえる）。
   if (window.Intl && Intl.Segmenter) {
     var words = new Intl.Segmenter('ja', { granularity: 'word' });
-    document.querySelectorAll('.latest > li > a').forEach(function (a) {
+    document.querySelectorAll('.latest > li > a, .choose button span, .lead h3 a').forEach(function (a) {
       if (a.children.length) return;
       var parts = [], join = false;
       Array.from(words.segment(a.textContent), function (s) { return s.segment; }).forEach(function (w, i, all) {
-        var after = /^[ぁ-んー、。・，．」）』】％%\s]+$|^[製級型用系化率網素州省県市社]$|^電池$/.test(w);  // 前の言葉に付ける
+        var after = /^[ぁ-んー、。・，．」）』】％%\s]+$|^[製級型用系化率網素州省県市社島式圏園]$|^電池$/.test(w);  // 前の言葉に付ける
         if (parts.length && (join || after)) parts[parts.length - 1] += w; else parts.push(w);
-        join = /[「（『【・A-Za-z0-9.,]$/.test(w) && !/^[「（『【]/.test(all[i + 1] || '') && w !== '・' || !after && /^[一-龠]$/.test(w) && /^[一-龠]/.test(all[i + 1] || '');
+        join = /[「（『【・A-Za-z0-9.,/]$/.test(w) && !/^[「（『【]/.test(all[i + 1] || '') && w !== '・' || !after && /^[一-龠]$/.test(w) && /^[一-龠]/.test(all[i + 1] || '') || /[0-9０-９][万億兆]*$|^[万億兆]$/.test(w) && /^(?:[A-Za-z]|トン|ドル|ユーロ|ウォン|元|円)/.test(all[i + 1] || '') || /[ァ-ヶー]$/.test(w) && /^[ァ-ヶー]/.test(all[i + 1] || '');
       });
       a.textContent = '';
       parts.forEach(function (w, i) { if (i) a.appendChild(document.createElement('wbr')); a.appendChild(document.createTextNode(w)); });
