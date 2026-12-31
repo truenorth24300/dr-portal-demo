@@ -116,9 +116,9 @@
 .latest li{padding:11px 0;border-bottom:1px solid #e3ebe7}
 .latest li>:is(a,span){color:var(--ink);font-weight:700;line-height:1.55;text-decoration:none}.latest li>a:hover{color:var(--g);text-decoration:underline}
 /* 外部サイトへ移るリンクの印。前の空白は、印だけが次の行に落ちないようにするため。 */
-:is(.latest li,.lead h3)>a[target=_blank]::after{content:"\a0\2197\fe0e";content:"\a0\2197\fe0e"/"（外部サイト）";color:var(--g);font-weight:400;font-size:.9em}
+:is(.latest li,.lead h3,.lead small span,.latest small span)>a[target=_blank]::after{content:"\a0\2197\fe0e";content:"\a0\2197\fe0e"/"（外部サイト）";color:var(--g);font-weight:400;font-size:.9em}
 .latest p{font-size:14px;line-height:1.6;color:var(--sub)}.free{font-size:13px;line-height:1.5;color:var(--sub);margin-top:6px}
-.latest small{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;font-size:13px;color:var(--sub);margin-top:2px}
+.latest small{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;font-size:13px;color:var(--sub);margin-top:2px}:is(.lead,.latest) small a{color:inherit;text-decoration:underline}:is(.lead,.latest) small a:hover{color:var(--g)}
 .latest .why{background:var(--soft);color:#075c47;padding:0 7px;font-weight:700}.latest small>:not(.why){margin-right:6px}
 .week .latest li>a{font-weight:400}
 /* 最新ニュースの行。日付・地域・見出しを1行に並べ、狭い画面では日付と地域を見出しの上に置く。 */
